@@ -214,8 +214,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .cp-n{font:700 17px var(--f-display);color:var(--accent)}
 .cp-big{font:700 40px/1 var(--f-display);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:8px}
 .cp-big small{font:500 13px var(--f-body);color:var(--muted)}
-.cp-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--surface-2);gap:1px}
-.cp-bar i{display:block;min-width:3px}
+.cp-sem{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.sm{border-radius:10px;padding:8px 4px;background:var(--surface-2)}.sm b{display:block;font:700 20px var(--f-display)}.sm small{font:500 10px var(--f-body);color:var(--muted)}
+.sm.ok b{color:#1e8a4c}.sm.nr b{color:#b57600}.sm.lt b{color:#c0392b}
+.cp-top{font:500 12px var(--f-body);color:var(--muted);border-top:1px solid var(--line);padding-top:8px}.cp-top b{color:var(--fg)}
 .cp-tags{display:flex;flex-wrap:wrap;gap:6px}
 .cp-t{font:600 11px var(--f-body);padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
 .cp-t.dst{background:var(--dst-bg,#fff4cc);color:var(--dst-fg,#8a6a00)}
@@ -1224,12 +1226,16 @@ function homeHtml(){
   const card=s=>{
     const all=live.filter(o=>o.sede===s), act=all.filter(o=>!isFuera(o)), fu=all.length-act.length;
     const nd=act.filter(o=>asg(o).destacada).length, ng=act.filter(o=>asg(o).gestionar&&!asg(o).destacada).length;
-    const late=act.filter(o=>plazo(o).k==="late").length, near=act.filter(o=>plazo(o).k==="near").length;
-    const ets=ESTADOS.filter(e=>!FUERA.includes(e)).map(e=>[e,act.filter(o=>asg(o).estado===e).length]).filter(x=>x[1]);
-    const sinE=act.filter(o=>!asg(o).estado).length;
-    const bar=act.length?`<div class="cp-bar" aria-hidden="true">${ets.map(([e,k])=>`<i style="flex:${k};background:${eVar(e)}" title="${esc(e)}: ${k}"></i>`).join("")}${sinE?`<i style="flex:${sinE};background:var(--surface-2)"></i>`:""}</div>`:"";
-    const tags=[nd?`<span class="cp-t dst">★ ${nd}</span>`:"",ng?`<span class="cp-t gst">◆ ${ng}</span>`:"",late?`<span class="cp-t late">${late} ${late===1?"demorada":"demoradas"}</span>`:"",near?`<span class="cp-t near">${near} por vencer</span>`:"",fu?`<span class="cp-t">+ ${fu} fuera del conteo</span>`:""].join("");
-    return `<button type="button" class="cp" data-camp="${esc(s)}"><span class="cp-n">${esc(SEDE_LABEL[s])}</span><span class="cp-big">${act.length}<small>${act.length===1?"obra en curso":"obras en curso"}</small></span>${bar}<span class="cp-tags">${tags||'<span class="cp-t">Sin alertas</span>'}</span><span class="cp-go">Entrar →</span></button>`;
+    const pz=act.map(o=>({o,p:plazo(o)}));
+    const ok=pz.filter(x=>x.p.k==="ok"), near=pz.filter(x=>x.p.k==="near"), late=pz.filter(x=>x.p.k==="late");
+    const otras=act.length-ok.length-near.length-late.length-act.filter(o=>asg(o).estado==="Terminada").length;
+    let top="Todo en orden";
+    if(late.length){const w=late.slice().sort((a,b)=>(a.p.rest||0)-(b.p.rest||0))[0]; top=`<b>Más demorada:</b> ${esc(nom(w.o))}${w.p.rest<0?` (${-w.p.rest} ${-w.p.rest===1?"día":"días"})`:""}`;}
+    else if(near.length){const w=near.slice().sort((a,b)=>(a.p.rest||0)-(b.p.rest||0))[0]; top=`<b>Próximo vencimiento:</b> ${esc(nom(w.o))} (${w.p.rest<=0?"hoy":"en "+w.p.rest+" "+(w.p.rest===1?"día":"días")})`;}
+    else if(!ok.length) top="Sin plazos cargados todavía";
+    const tags=[nd?`<span class="cp-t dst">★ ${nd}</span>`:"",ng?`<span class="cp-t gst">◆ ${ng}</span>`:"",otras>0?`<span class="cp-t">${otras} sin plazo</span>`:"",fu?`<span class="cp-t">+ ${fu} fuera del conteo</span>`:""].join("");
+    const sem=(k,c,l)=>`<div class="sm ${c}"><b>${k}</b><small>${l}</small></div>`;
+    return `<button type="button" class="cp" data-camp="${esc(s)}"><span class="cp-n">${esc(SEDE_LABEL[s])}</span><span class="cp-big">${act.length}<small>${act.length===1?"obra en curso":"obras en curso"}</small></span><span class="cp-sem">${sem(ok.length,"ok","en término")}${sem(near.length,"nr","por vencer")}${sem(late.length,"lt","demoradas")}</span><span class="cp-top">${top}</span><span class="cp-tags">${tags}</span><span class="cp-go">Entrar →</span></button>`;
   };
   return `<h2 class="cp-h">Elegí un campus</h2><div class="cps">${SEDES.map(card).join("")}</div>`;
 }
