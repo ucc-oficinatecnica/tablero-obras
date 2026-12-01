@@ -620,7 +620,6 @@ button.tk:hover{box-shadow:0 0 0 2px var(--accent-soft),0 0 0 3px var(--accent)}
 
 <div class="toolbar">
   <div class="wrap tb">
-    <div class="tabs" id="tabs" role="tablist" aria-label="Sede"></div>
     <div class="filters">
       <input type="search" id="q" placeholder="Buscar obra o comentario…" aria-label="Buscar">
       <select id="fResp" aria-label="Responsable"></select>
@@ -1005,6 +1004,7 @@ function renderChips(){
 }
 
 function renderTabs(){
+  if(!document.getElementById("tabs")) return;
   const cnt=s=>LIVE().filter(o=>!isFuera(o)&&(!s||o.sede===s)).length;
   document.getElementById("tabs").innerHTML=[["__home","Inicio"],["","Todas"],...SEDES.map(s=>[s,SEDE_LABEL[s]])].map(([v,l])=>{
     const sel=v==="__home"?(!state.sede&&!state.todas):v===""?(!state.sede&&state.todas):state.sede===v;
@@ -1255,7 +1255,7 @@ function renderList(){
   const noFilter=!state.q&&!state.resp&&!state.lleva&&!state.env&&!state.est&&!state.pr&&!state.plazo;
   if(!state.sede&&!state.todas&&noFilter){ main.innerHTML=homeHtml(); return; }
   const dest=sortItems(act.filter(o=>asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porNombre));
-  let html=state.sede&&noFilter?`<button type="button" class="back" data-home>← Todos los campus</button>`:"";
+  let html=state.sede?`<button type="button" class="back" data-home>← Todos los campus</button>`:"";
   html+=dest.length?`<section class="sede dst"><h2>★ Obras destacadas <small>${dest.length} ${dest.length===1?"obra":"obras"}</small></h2><div class="tbl">${hdr()}${dest.map(o=>row(o,true)).join("")}</div></section>`:"";
   const ges=sortItems(act.filter(o=>asg(o).gestionar&&!asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porNombre));
   if(ges.length) html+=`<section class="sede gst"><h2>◆ Obras importantes <small>${ges.length} ${ges.length===1?"obra":"obras"}</small></h2><div class="tbl">${hdr()}${ges.map(o=>row(o,true)).join("")}</div></section>`;
