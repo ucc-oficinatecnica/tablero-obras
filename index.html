@@ -207,6 +207,24 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tab{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 12px;font:600 12px var(--f-body);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .tab em{font-style:normal;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
 .tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.cp-h{margin:4px 0 12px;font:700 16px var(--f-display);color:var(--accent)}
+.cps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cp{display:flex;flex-direction:column;gap:10px;text-align:left;min-height:190px;padding:16px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;cursor:pointer;font:inherit;transition:border-color .15s,box-shadow .15s}
+.cp:hover,.cp:focus-visible{border-color:var(--accent);box-shadow:0 6px 20px rgba(0,30,70,.12)}
+.cp-n{font:700 17px var(--f-display);color:var(--accent)}
+.cp-big{font:700 40px/1 var(--f-display);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:8px}
+.cp-big small{font:500 13px var(--f-body);color:var(--muted)}
+.cp-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--surface-2);gap:1px}
+.cp-bar i{display:block;min-width:3px}
+.cp-tags{display:flex;flex-wrap:wrap;gap:6px}
+.cp-t{font:600 11px var(--f-body);padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.cp-t.dst{background:var(--dst-bg,#fff4cc);color:var(--dst-fg,#8a6a00)}
+.cp-t.gst{background:var(--gst-bg,#e3efff);color:var(--gst-fg,#1d4f91)}
+.cp-t.late{background:#fde8e5;color:#b3261e}
+.cp-t.near{background:#fff1d6;color:#8a5a00}
+.cp-go{margin-top:auto;font:600 12px var(--f-body);color:var(--accent)}
+.back{margin:0 0 10px;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:999px;padding:6px 12px;font:600 12px var(--f-body);cursor:pointer}
+@media(max-width:560px){.cps{grid-template-columns:1fr}.cp{min-height:0}}
 .tab[aria-selected="true"] em{color:var(--surface);opacity:.8}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .filters input[type=search],.filters select{font:inherit;font-size:12.5px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
@@ -903,10 +921,12 @@ let editing=null, confirmDel=null, delOpen=false;
 let firma=""; try{firma=localStorage.getItem("obras-firma")||""}catch(e){}
 let tipoSel="nota";
 const fmtDate=t=>{try{return new Date(t).toLocaleDateString("es-AR",{day:"numeric",month:"numeric"})}catch(e){return ""}};
-const state={sede:"",q:"",resp:"",lleva:"",env:"",sh:"",est:"",pr:"",plazo:"",sortPr:false,orden:"",quick:""};
+const state={todas:false,sede:"",q:"",resp:"",lleva:"",env:"",sh:"",est:"",pr:"",plazo:"",sortPr:false,orden:"",quick:""};
 try{const s=JSON.parse(localStorage.getItem("obras-filtros")||"null"); if(s) Object.assign(state,s,{quick:""});}catch(e){}
 // Sacados de la barra de arriba: no dejar activos filtros u orden que ya no se pueden apagar
 state.plazo=""; state.sortPr=false;
+// Siempre se arranca en el inicio con los cuatro campus; después se elige uno
+state.sede=""; state.todas=false;
 function saveFilters(){try{localStorage.setItem("obras-filtros",JSON.stringify(state))}catch(e){}}
 
 function asg(o){return remote[o.id]||local[o.id]||o.def}
@@ -977,8 +997,9 @@ function renderChips(){
 
 function renderTabs(){
   const cnt=s=>LIVE().filter(o=>!isFuera(o)&&(!s||o.sede===s)).length;
-  document.getElementById("tabs").innerHTML=[["","Todas"],...SEDES.map(s=>[s,SEDE_LABEL[s]])].map(([v,l])=>
-    `<button class="tab" role="tab" data-sede="${v}" aria-selected="${state.sede===v}">${l} <em>${cnt(v)}</em></button>`).join("");
+  document.getElementById("tabs").innerHTML=[["__home","Inicio"],["","Todas"],...SEDES.map(s=>[s,SEDE_LABEL[s]])].map(([v,l])=>{
+    const sel=v==="__home"?(!state.sede&&!state.todas):v===""?(!state.sede&&state.todas):state.sede===v;
+    return `<button class="tab" role="tab" data-sede="${v}" aria-selected="${sel}">${l}${v==="__home"?"":` <em>${cnt(v)}</em>`}</button>`;}).join("");
 }
 
 function renderRespFilter(){
@@ -1198,14 +1219,30 @@ function sortItems(items){
   const od=ORD[state.orden]; if(!od) return items;
   return items.map((o,i)=>[o,i]).sort((x,y)=>od.rk(asg(x[0]))-od.rk(asg(y[0]))||x[1]-y[1]).map(x=>x[0]);
 }
+function homeHtml(){
+  const live=LIVE();
+  const card=s=>{
+    const all=live.filter(o=>o.sede===s), act=all.filter(o=>!isFuera(o)), fu=all.length-act.length;
+    const nd=act.filter(o=>asg(o).destacada).length, ng=act.filter(o=>asg(o).gestionar&&!asg(o).destacada).length;
+    const late=act.filter(o=>plazo(o).k==="late").length, near=act.filter(o=>plazo(o).k==="near").length;
+    const ets=ESTADOS.filter(e=>!FUERA.includes(e)).map(e=>[e,act.filter(o=>asg(o).estado===e).length]).filter(x=>x[1]);
+    const sinE=act.filter(o=>!asg(o).estado).length;
+    const bar=act.length?`<div class="cp-bar" aria-hidden="true">${ets.map(([e,k])=>`<i style="flex:${k};background:${eVar(e)}" title="${esc(e)}: ${k}"></i>`).join("")}${sinE?`<i style="flex:${sinE};background:var(--surface-2)"></i>`:""}</div>`:"";
+    const tags=[nd?`<span class="cp-t dst">★ ${nd}</span>`:"",ng?`<span class="cp-t gst">◆ ${ng}</span>`:"",late?`<span class="cp-t late">${late} ${late===1?"demorada":"demoradas"}</span>`:"",near?`<span class="cp-t near">${near} por vencer</span>`:"",fu?`<span class="cp-t">+ ${fu} fuera del conteo</span>`:""].join("");
+    return `<button type="button" class="cp" data-camp="${esc(s)}"><span class="cp-n">${esc(SEDE_LABEL[s])}</span><span class="cp-big">${act.length}<small>${act.length===1?"obra en curso":"obras en curso"}</small></span>${bar}<span class="cp-tags">${tags||'<span class="cp-t">Sin alertas</span>'}</span><span class="cp-go">Entrar →</span></button>`;
+  };
+  return `<h2 class="cp-h">Elegí un campus</h2><div class="cps">${SEDES.map(card).join("")}</div>`;
+}
 function renderList(){
   const main=document.getElementById("main");
   const vis=LIVE().filter(matches);
   const act=vis.filter(o=>!isFuera(o));
   document.getElementById("count").textContent=`${vis.filter(o=>!isFuera(o)).length} de ${LIVE().filter(o=>!isFuera(o)).length} obras`;
   const noFilter=!state.q&&!state.resp&&!state.lleva&&!state.env&&!state.est&&!state.pr&&!state.plazo;
+  if(!state.sede&&!state.todas&&noFilter){ main.innerHTML=homeHtml(); return; }
   const dest=sortItems(act.filter(o=>asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porNombre));
-  let html=dest.length?`<section class="sede dst"><h2>★ Obras destacadas <small>${dest.length} ${dest.length===1?"obra":"obras"}</small></h2><div class="tbl">${hdr()}${dest.map(o=>row(o,true)).join("")}</div></section>`:"";
+  let html=state.sede&&noFilter?`<button type="button" class="back" data-home>← Todos los campus</button>`:"";
+  html+=dest.length?`<section class="sede dst"><h2>★ Obras destacadas <small>${dest.length} ${dest.length===1?"obra":"obras"}</small></h2><div class="tbl">${hdr()}${dest.map(o=>row(o,true)).join("")}</div></section>`:"";
   const ges=sortItems(act.filter(o=>asg(o).gestionar&&!asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porNombre));
   if(ges.length) html+=`<section class="sede gst"><h2>◆ Obras importantes <small>${ges.length} ${ges.length===1?"obra":"obras"}</small></h2><div class="tbl">${hdr()}${ges.map(o=>row(o,true)).join("")}</div></section>`;
   html+=SEDES.map(s=>{
@@ -1339,7 +1376,9 @@ document.addEventListener("click",e=>{
   const tg=e.target.closest("[data-toggle]");
   if(tg){const id=tg.dataset.toggle, it=document.getElementById("o-"+id); const op=!open.has(id);
     op?open.add(id):open.delete(id); it.classList.toggle("open",op); it.querySelector(".detail").hidden=!op; it.querySelector(".chev").setAttribute("aria-expanded",op); return;}
-  const t=e.target.closest(".tab"); if(t){state.sede=t.dataset.sede; saveFilters(); renderTabs(); renderList(); return;}
+  const t=e.target.closest(".tab"); if(t){const v=t.dataset.sede; state.sede=v==="__home"?"":v; state.todas=v===""; saveFilters(); renderTabs(); renderList(); return;}
+  const cp=e.target.closest("[data-camp]"); if(cp){state.sede=cp.dataset.camp; state.todas=false; saveFilters(); renderTabs(); renderList(); window.scrollTo({top:0,behavior:"smooth"}); return;}
+  if(e.target.closest("[data-home]")){state.sede=""; state.todas=false; saveFilters(); renderTabs(); renderList(); window.scrollTo({top:0,behavior:"smooth"}); return;}
   const b=e.target.closest(".seg button");
   if(b){const id=b.dataset.id,f=b.dataset.f,v=b.dataset.v; const cur=asg(OBRAS.find(x=>x.id===id))[f];
     const nv=cur===v?"":v; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===nv));
