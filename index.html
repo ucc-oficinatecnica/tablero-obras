@@ -1,7 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* Obras nuevas: grupo para organizar de a una */
-.nv-n{margin:2px 0 8px;font-size:12px;color:var(--muted)}
-.nm select.mv{flex:none;width:auto;max-width:112px;font:600 11px var(--f-body);color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent);border-radius:8px;padding:3px 6px;cursor:pointer}
-</style><meta name="description" content="Seguimiento de las obras de la Oficina Técnica de la UCC por sede, etapa y plazo.">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><meta name="description" content="Seguimiento de las obras de la Oficina Técnica de la UCC por sede, etapa y plazo.">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_AR"><meta property="og:site_name" content="UCC · Oficina Técnica">
 <meta property="og:title" content="Tablero de obras · Oficina Técnica UCC"><meta property="og:description" content="Seguimiento de las obras por sede, etapa y plazo. Acceso con código.">
 <meta property="og:url" content="https://ucc-oficinatecnica.github.io/tablero-obras/"><meta property="og:image" content="https://ucc-oficinatecnica.github.io/tablero-obras/preview-obras.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tablero de obras · Oficina Técnica · Infraestructura Edilicia · UCC">
@@ -682,17 +679,15 @@ const BASE = [
 ["rc-divisorios-sum","RÍO CUARTO","Divisorios SUM","",""],
 ["rc-totem","RÍO CUARTO","Tótem de señalización","",""]
 ].map(([id,sede,nombre,martin,ot,def])=>({id,sede,nombre,martin,ot,def:Object.assign({responsable:"",lleva:"",envergadura:"",sehace:"",estado:"",prioridad:"",nombre:"",borrada:false,plan:[],prog:"",limite:"",teo:[],hist:[],prev:{}},def||{})}));
-const DEF0={sede:"",responsable:"",lleva:"",envergadura:"",sehace:"",estado:"",prioridad:"",nombre:"",borrada:false,orden:null,plan:[],prog:"",limite:"",teo:[],hist:[],prev:{}};
+const DEF0={responsable:"",lleva:"",envergadura:"",sehace:"",estado:"",prioridad:"",nombre:"",borrada:false,orden:null,plan:[],prog:"",limite:"",teo:[],hist:[],prev:{}};
 let EXTRA=[];
 let OBRAS=BASE.slice();
 function setExtra(list){EXTRA=list; OBRAS=BASE.concat(EXTRA);}
-// La sede de una obra es la de su carga original (sede0) salvo que alguien la haya mandado a otra sede (asignaciones/<id>.sede)
-function aplicarSedes(){ OBRAS.forEach(o=>{ if(o.sede0===undefined) o.sede0=o.sede; const v=(asg(o)||{}).sede; o.sede=(v&&SEDES.includes(v))?v:o.sede0; }); }
 
-const SEDES=["CAMPUS","CAMPUS URBANO","CENTRO","RÍO CUARTO","NUEVAS"];   // "NUEVAS" no es una sede: es el grupo donde caen las obras recién cargadas, para organizarlas de a una
-const SEDE_LABEL={"CAMPUS":"Campus Universitario","CAMPUS URBANO":"Campus Urbano","CENTRO":"Campus Centro","RÍO CUARTO":"Campus Río Cuarto","NUEVAS":"Obras nuevas"};
+const SEDES=["CAMPUS","CAMPUS URBANO","CENTRO","RÍO CUARTO"];
+const SEDE_LABEL={"CAMPUS":"Campus Universitario","CAMPUS URBANO":"Campus Urbano","CENTRO":"Campus Centro","RÍO CUARTO":"Campus Río Cuarto"};
 const OT="Oficina Técnica";
-function fix(x){let l=x.lleva||""; if(l==="Estudio externo"||l==="Mixto") l=x.estudio||""; return {sede:(typeof x.sede==="string"&&SEDES.includes(x.sede))?x.sede:"",responsable:x.responsable||"",lleva:l,envergadura:x.envergadura||"",sehace:x.sehace||"",estado:x.estado||"",prioridad:x.prioridad||"",nombre:typeof x.nombre==="string"?x.nombre:"",borrada:x.borrada===true,destacada:x.destacada===true,gestionar:x.gestionar===true,orden:(typeof x.orden==="number"&&isFinite(x.orden))?x.orden:null,plan:Array.isArray(x.plan)?x.plan.filter(n=>Number.isInteger(n)&&n>=0&&n<NDAYS):[],prog:(typeof x.prog==="string"&&pYmd(x.prog))?x.prog:"",limite:(typeof x.limite==="string"&&pYmd(x.limite))?x.limite:"",teo:Array.isArray(x.teo)?x.teo.filter(t=>t&&typeof t.e==="string"&&pYmd(t.i)&&pYmd(t.f)&&diasEntre(t.i,t.f)>=0).map(t=>({e:t.e,i:t.i,f:t.f})):[],hist:Array.isArray(x.hist)?x.hist.filter(h=>h&&typeof h.e==="string"&&pYmd(h.i)&&(!h.f||pYmd(h.f))).map(h=>({e:h.e,i:h.i,f:h.f||null})):[],prev:(x.prev&&typeof x.prev==="object")?Object.fromEntries(Object.entries(x.prev).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<=3650)):{}};}
+function fix(x){let l=x.lleva||""; if(l==="Estudio externo"||l==="Mixto") l=x.estudio||""; return {responsable:x.responsable||"",lleva:l,envergadura:x.envergadura||"",sehace:x.sehace||"",estado:x.estado||"",prioridad:x.prioridad||"",nombre:typeof x.nombre==="string"?x.nombre:"",borrada:x.borrada===true,destacada:x.destacada===true,gestionar:x.gestionar===true,orden:(typeof x.orden==="number"&&isFinite(x.orden))?x.orden:null,plan:Array.isArray(x.plan)?x.plan.filter(n=>Number.isInteger(n)&&n>=0&&n<NDAYS):[],prog:(typeof x.prog==="string"&&pYmd(x.prog))?x.prog:"",limite:(typeof x.limite==="string"&&pYmd(x.limite))?x.limite:"",teo:Array.isArray(x.teo)?x.teo.filter(t=>t&&typeof t.e==="string"&&pYmd(t.i)&&pYmd(t.f)&&diasEntre(t.i,t.f)>=0).map(t=>({e:t.e,i:t.i,f:t.f})):[],hist:Array.isArray(x.hist)?x.hist.filter(h=>h&&typeof h.e==="string"&&pYmd(h.i)&&(!h.f||pYmd(h.f))).map(h=>({e:h.e,i:h.i,f:h.f||null})):[],prev:(x.prev&&typeof x.prev==="object")?Object.fromEntries(Object.entries(x.prev).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<=3650)):{}};}
 const PLAN_START=new Date(2026,9,5), NWEEKS=43, NDAYS=NWEEKS*5, CW=12, PW=NDAYS*CW;
 const MESES=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
 const MHUE={9:"#4a90c8",10:"#5aa6a0",11:"#8a9bb0",0:"#d9772f",1:"#e08a5a",2:"#c9a227",3:"#7bb36a",4:"#b07ac0",5:"#5f8fd6",6:"#d46a8a"};
@@ -936,7 +931,6 @@ function matches(o){
 
 const ordBtn=(k,t)=>`<button type="button" class="ord" data-ord="${k}" aria-pressed="${state.orden===k}" title="${state.orden===k?"Volver al orden de antes":"Ordenar la lista por "+t.toLowerCase()}">${t}</button>`;
 function renderStats(){
-  aplicarSedes();
   const live=LIVE(), act=live.filter(o=>!isFuera(o)).map(asg), n=act.length||1, nDest=act.filter(a=>a.destacada).length, nGes=act.filter(a=>a.gestionar&&!a.destacada).length;
   const nF=e=>live.filter(o=>asg(o).estado===e).length, fuera=[[nF("Suspendida"),"suspendida","suspendidas"],[nF("En stand by"),"stand by","stand by"],[nF("Mantenimiento"),"mantenimiento","mantenimiento"]].filter(x=>x[0]);
   const cnt=f=>act.filter(f).length;
@@ -982,9 +976,8 @@ function renderChips(){
 }
 
 function renderTabs(){
-  aplicarSedes();
   const cnt=s=>LIVE().filter(o=>!isFuera(o)&&(!s||o.sede===s)).length;
-  document.getElementById("tabs").innerHTML=[["","Todas"],...SEDES.filter(s=>s!=="NUEVAS"||cnt("NUEVAS")||state.sede==="NUEVAS").map(s=>[s,SEDE_LABEL[s]])].map(([v,l])=>
+  document.getElementById("tabs").innerHTML=[["","Todas"],...SEDES.map(s=>[s,SEDE_LABEL[s]])].map(([v,l])=>
     `<button class="tab" role="tab" data-sede="${v}" aria-selected="${state.sede===v}">${l} <em>${cnt(v)}</em></button>`).join("");
 }
 
@@ -1153,7 +1146,7 @@ function row(o,showSede){
   return `<div class="item ${done?"done":""} ${isOpen?"open":""} ${sgOpen?"sgopen":""} ${a.estado==="Suspendida"?"no":FUERA.includes(a.estado)?"fu":""}" id="o-${o.id}">
     <div class="row">
       <div class="main-cell">
-        <div class="nm"><button class="ed" type="button" data-ed="${o.id}" data-v="${a.envergadura}" title="Envergadura: ${a.envergadura||"sin definir"} (tocá para cambiar)" aria-label="Envergadura de ${esc(nom(o))}: ${a.envergadura||"sin definir"}" ${canWrite?"":"disabled"}>${a.envergadura?a.envergadura[0]:""}</button><button class="st${a.destacada?" on":""}" type="button" data-star="${o.id}" aria-pressed="${!!a.destacada}" title="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}" aria-label="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.destacada?"★":"☆"}</button><button class="rx${a.gestionar?" on":""}" type="button" data-rayo="${o.id}" aria-pressed="${!!a.gestionar}" title="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}" aria-label="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.gestionar?"◆":"◇"}</button><input class="nmin" id="nm-${o.id}" data-id="${o.id}" data-f="nombre" value="${esc(nom(o))}" aria-label="Nombre de la obra" title="Tocá para editar el nombre" ${canWrite?"":"readonly"}>${showSede?`<span class="sd">${SEDE_LABEL[o.sede]}</span>`:""}${o.sede==="NUEVAS"?`<select class="mv" data-mv="${o.id}" aria-label="Mandar ${esc(nom(o))} a una sede" ${canWrite?"":"disabled"}><option value="">Mandar a…</option>${SEDES.filter(x=>x!=="NUEVAS").map(x=>`<option value="${x}">${SEDE_LABEL[x]}</option>`).join("")}</select>`:""}${planOpen?`<button class="chev sgt" type="button" data-sgtoggle="${o.id}" aria-expanded="${sgOpen}" title="Ver seguimiento de etapas" aria-label="Seguimiento de etapas de ${esc(nom(o))}">▸</button>`:""}</div>
+        <div class="nm"><button class="ed" type="button" data-ed="${o.id}" data-v="${a.envergadura}" title="Envergadura: ${a.envergadura||"sin definir"} (tocá para cambiar)" aria-label="Envergadura de ${esc(nom(o))}: ${a.envergadura||"sin definir"}" ${canWrite?"":"disabled"}>${a.envergadura?a.envergadura[0]:""}</button><button class="st${a.destacada?" on":""}" type="button" data-star="${o.id}" aria-pressed="${!!a.destacada}" title="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}" aria-label="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.destacada?"★":"☆"}</button><button class="rx${a.gestionar?" on":""}" type="button" data-rayo="${o.id}" aria-pressed="${!!a.gestionar}" title="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}" aria-label="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.gestionar?"◆":"◇"}</button><input class="nmin" id="nm-${o.id}" data-id="${o.id}" data-f="nombre" value="${esc(nom(o))}" aria-label="Nombre de la obra" title="Tocá para editar el nombre" ${canWrite?"":"readonly"}>${showSede?`<span class="sd">${SEDE_LABEL[o.sede]}</span>`:""}${planOpen?`<button class="chev sgt" type="button" data-sgtoggle="${o.id}" aria-expanded="${sgOpen}" title="Ver seguimiento de etapas" aria-label="Seguimiento de etapas de ${esc(nom(o))}">▸</button>`:""}</div>
       </div>
       <div class="c-pr">${sel("pr","prioridad",PR,a.prioridad,"—","Prioridad")}</div>
       <div class="c-est">${sel("es","estado",ESTADOS,a.estado,"Estado / Etapa","Estado")}${planOpen?`<span class="lanes" aria-hidden="true"><b>Real</b><b>Previsto</b></span>`:""}</div>
@@ -1206,7 +1199,6 @@ function sortItems(items){
   return items.map((o,i)=>[o,i]).sort((x,y)=>od.rk(asg(x[0]))-od.rk(asg(y[0]))||x[1]-y[1]).map(x=>x[0]);
 }
 function renderList(){
-  aplicarSedes();
   const main=document.getElementById("main");
   const vis=LIVE().filter(matches);
   const act=vis.filter(o=>!isFuera(o));
@@ -1218,12 +1210,12 @@ function renderList(){
   if(ges.length) html+=`<section class="sede gst"><h2>◆ Obras importantes <small>${ges.length} ${ges.length===1?"obra":"obras"}</small></h2><div class="tbl">${hdr()}${ges.map(o=>row(o,true)).join("")}</div></section>`;
   html+=SEDES.map(s=>{
     if(state.sede&&state.sede!==s) return "";
-    const items=sortItems(act.filter(o=>o.sede===s&&!asg(o).destacada&&!(asg(o).gestionar)).sort(porNombre)); if(!items.length&&(!noFilter||s==="NUEVAS")) return "";
+    const items=sortItems(act.filter(o=>o.sede===s&&!asg(o).destacada&&!(asg(o).gestionar)).sort(porNombre)); if(!items.length&&!noFilter) return "";
     const base=LIVE().filter(o=>o.sede===s&&!isFuera(o));
     const asignadas=base.filter(o=>asg(o).responsable).length, nd=base.filter(o=>asg(o).destacada).length, ng=base.filter(o=>asg(o).gestionar&&!asg(o).destacada).length;
     const addF=canWrite?`<form class="addf" data-sede="${s}"><input id="add-${s.replace(/\W/g,"")}" data-id="add" placeholder="+ Agregar obra en ${SEDE_LABEL[s]}…" aria-label="Nombre de la obra nueva en ${SEDE_LABEL[s]}" autocomplete="off"><button type="submit" class="act pri">Agregar</button></form>`:"";
     return `<section class="sede"><div class="sh-h"><h2>${SEDE_LABEL[s]}</h2><span class="sh-n">${base.length} ${base.length===1?"obra":"obras"}${nd?` · ${nd} ${nd===1?"destacada":"destacadas"} arriba`:""}${ng?` · ${ng} ${ng===1?"importante":"importantes"} arriba`:""}</span><span class="sh-p" title="${asignadas} de ${base.length} con responsable"><span class="pbar"><i style="width:${base.length?Math.round(asignadas/base.length*100):0}%"></i></span>${asignadas}/${base.length} con responsable</span></div>
-      ${s==="NUEVAS"?'<p class="nv-n">Obras para organizar: en cada fila elegí a qué sede va. Cuando la mandás a una sede, sale de acá.</p>':""}<div class="tbl">${hdr()}${items.map(o=>row(o)).join("")}${addF}</div></section>`;
+      <div class="tbl">${hdr()}${items.map(o=>row(o)).join("")}${addF}</div></section>`;
   }).join("");
   GRUPOS_FUERA.forEach(([est,titulo])=>{
     const sus=vis.filter(o=>asg(o).estado===est); if(!sus.length) return;
@@ -1397,7 +1389,6 @@ document.addEventListener("change",e=>{
   if(i.matches("[data-lim]")){setLimite(i.dataset.id,i.value); return;}
   if(i.matches("[data-inicioplan]")){inicioPlan[i.dataset.inicioplan]=i.value; setTimeout(refreshFromStore,0); return;}
   if(i.matches("[data-pz]")){const m={...DEFPREV}, n=parseInt(i.value,10); if(n>0&&n<=3650) m[i.dataset.pz]=n; else delete m[i.dataset.pz]; setDefaults(m); return;}
-  if(i.matches("select.mv")){const v=i.value; if(v&&v!=="NUEVAS"&&SEDES.includes(v)){save(i.dataset.mv,{sede:v}); aplicarSedes(); renderAll();} return;}
   if(i.matches(".row select")){const v=i.value; i.dataset.v=v; i.classList.toggle("empty",!v); if(i.dataset.f==="estado") cambiarEtapa(i.dataset.id,v); else save(i.dataset.id,{[i.dataset.f]:v}); if(i.dataset.f==="estado"){renderAll();} return;}
   if(i.matches(".nmin")){const o=OBRAS.find(x=>x.id===i.dataset.id), v=i.value.trim(); save(o.id,{nombre:(!v||v===o.nombre)?"":v.slice(0,200)}); if(!v) i.value=o.nombre; return;}
   if(i.matches(".row input")){save(i.dataset.id,{[i.dataset.f]:i.value.trim()}); if(i.dataset.f==="responsable") renderRespFilter();}
@@ -2621,7 +2612,7 @@ window.initCalendario=function(db){
   function vista(d,r){
     let nuevas=0, coment=0, etapas=0, resp=0, faltan=0, filas="";
     d.filas.forEach(f=>{ const t=resolver(f);
-      if(!t){nuevas++; coment++; if(f.etapa) etapas++; if(f.encargado) resp++; filas+=`<tr><td>${esc(f.n)}</td><td>${esc(f.nombre)}</td><td><b>obra nueva</b> en «${esc(SEDE_LABEL[f.sede]||f.sede)}»</td></tr>`; return;}
+      if(!t){nuevas++; coment++; if(f.etapa) etapas++; if(f.encargado) resp++; filas+=`<tr><td>${esc(f.n)}</td><td>${esc(f.nombre)}</td><td><b>obra nueva</b> (${esc(f.sede)})</td></tr>`; return;}
       if(!t.length){faltan++; filas+=`<tr><td>${esc(f.n)}</td><td>${esc(f.nombre)}</td><td class="imp-no">no encontré la obra de la página: se saltea</td></tr>`; return;}
       coment+=t.length; t.forEach(o=>{ const a=asg(o); if(f.etapa&&a.estado!==f.etapa) etapas++; if(f.encargado&&sumar(a.responsable,f.encargado)!==(a.responsable||"")) resp++; });
       filas+=`<tr><td>${esc(f.n)}</td><td>${esc(f.nombre)}</td><td>→ ${t.map(o=>esc(nom(o))).join(" y ")}</td></tr>`; });
