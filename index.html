@@ -741,7 +741,7 @@ const PR=["Alta","Media","Baja"];
 const SH=["Sí","No","A definir"];
 const ESTADOS=["Pendiente","Programada","Proyecto / Planificación","Presupuestación / Adjudicación","Ejecución","Post-Venta","Terminada","En stand by","Suspendida","Mantenimiento"];
 // Obras que no cuentan como obras en curso: no entran en el contador ni en los gráficos y se muestran aparte
-const FUERA=["Suspendida","En stand by","Mantenimiento"];
+const FUERA=["Suspendida","En stand by","Mantenimiento","Terminada"];
 const ENV=["Pequeña","Mediana","Grande"];
 
 // ---- Seguimiento de etapas: fechas, historial y plazos ----
@@ -961,7 +961,7 @@ function matches(o){
 const ordBtn=(k,t)=>`<button type="button" class="ord" data-ord="${k}" aria-pressed="${state.orden===k}" title="${state.orden===k?"Volver al orden de antes":"Ordenar la lista por "+t.toLowerCase()}">${t}</button>`;
 function renderStats(){
   const live=LIVE(), act=live.filter(o=>!isFuera(o)).map(asg), n=act.length||1, nDest=act.filter(a=>a.destacada).length, nGes=act.filter(a=>a.gestionar&&!a.destacada).length;
-  const nF=e=>live.filter(o=>asg(o).estado===e).length, fuera=[[nF("Suspendida"),"suspendida","suspendidas"],[nF("En stand by"),"stand by","stand by"],[nF("Mantenimiento"),"mantenimiento","mantenimiento"]].filter(x=>x[0]);
+  const nF=e=>live.filter(o=>asg(o).estado===e).length, fuera=[[nF("Suspendida"),"suspendida","suspendidas"],[nF("En stand by"),"stand by","stand by"],[nF("Mantenimiento"),"mantenimiento","mantenimiento"],[nF("Terminada"),"terminada","terminadas"]].filter(x=>x[0]);
   const cnt=f=>act.filter(f).length;
   const item=(f,v,label,k,color)=>`<button type="button" class="lg ${k?"":"zero"}" data-sf="${f}" data-sv="${esc(v)}" aria-pressed="${state[f]===v}"><i style="background:${color}"></i><span>${label}</span><b>${k}</b></button>`;
   const bar=segs=>`<div class="sbar" aria-hidden="true">${segs.filter(x=>x[0]).map(([k,c])=>`<i style="flex:${k};background:${c}"></i>`).join("")}</div>`;
@@ -1214,7 +1214,7 @@ function moverObra(id,refId,after){
   const v=(A&&B)?(ord(A)+ord(B))/2:(A?ord(A)+1000:ord(B)-1000);
   guardar(id,{orden:v});
 }
-const GRUPOS_FUERA=[["Suspendida","Obras suspendidas"],["En stand by","Obras en stand by"],["Mantenimiento","Obras en mantenimiento"]];
+const GRUPOS_FUERA=[["Suspendida","Obras suspendidas"],["En stand by","Obras en stand by"],["Mantenimiento","Obras a mantenimiento"],["Terminada","Obras terminadas"]];
 let fueraOpen={};   // qué grupos de obras fuera del conteo están desplegados (por defecto todos)
 // Orden elegido al tocar el título de una tarjeta de arriba: dentro de cada sede, primero lo más importante y al final lo "sin definir"
 const ETAPA_ORD=ESTADOS.filter(e=>!FUERA.includes(e));
@@ -1261,24 +1261,19 @@ function renderList(){
   if(ges.length) html+=`<section class="sede gst"><h2>◆ Obras importantes <small>${ges.length} ${ges.length===1?"obra":"obras"}</small></h2><div class="tbl">${hdr()}${ges.map(o=>row(o,true)).join("")}</div></section>`;
   html+=SEDES.map(s=>{
     if(state.sede&&state.sede!==s) return "";
-    const items=sortItems(act.filter(o=>o.sede===s&&!asg(o).destacada&&!(asg(o).gestionar)).sort(porNombre)); if(!items.length&&!noFilter) return "";
+    const items=sortItems(act.filter(o=>o.sede===s&&!asg(o).destacada&&!(asg(o).gestionar)).sort(porNombre));
+    const grupos=GRUPOS_FUERA.map(([est,titulo])=>{
+      const sus=vis.filter(o=>o.sede===s&&asg(o).estado===est); if(!sus.length) return "";
+      const its=sortItems(sus.slice().sort(porNombre)), ab=fueraOpen[s+"|"+est]!==false;
+      return `<section class="sede susp"><h2><button type="button" class="susp-t" data-e="${esc(s+"|"+est)}" aria-expanded="${ab}">${ab?"▾":"▸"} ${titulo}</button> <small>${esc(SEDE_LABEL[s])} · ${sus.length} ${sus.length===1?"obra":"obras"}</small></h2>
+      <div class="tbl" ${ab?"":"hidden"}>${hdr()}${its.map(o=>row(o,true)).join("")}</div></section>`;}).join("");
+    if(!items.length&&!grupos&&!noFilter) return "";
     const base=LIVE().filter(o=>o.sede===s&&!isFuera(o));
     const asignadas=base.filter(o=>asg(o).responsable).length, nd=base.filter(o=>asg(o).destacada).length, ng=base.filter(o=>asg(o).gestionar&&!asg(o).destacada).length;
     const addF=canWrite?`<form class="addf" data-sede="${s}"><input id="add-${s.replace(/\W/g,"")}" data-id="add" placeholder="+ Agregar obra en ${SEDE_LABEL[s]}…" aria-label="Nombre de la obra nueva en ${SEDE_LABEL[s]}" autocomplete="off"><button type="submit" class="act pri">Agregar</button></form>`:"";
     return `<section class="sede"><div class="sh-h"><h2>${SEDE_LABEL[s]}</h2><span class="sh-n">${base.length} ${base.length===1?"obra":"obras"}${nd?` · ${nd} ${nd===1?"destacada":"destacadas"} arriba`:""}${ng?` · ${ng} ${ng===1?"importante":"importantes"} arriba`:""}</span><span class="sh-p" title="${asignadas} de ${base.length} con responsable"><span class="pbar"><i style="width:${base.length?Math.round(asignadas/base.length*100):0}%"></i></span>${asignadas}/${base.length} con responsable</span></div>
-      <div class="tbl">${hdr()}${items.map(o=>row(o)).join("")}${addF}</div></section>`;
+      <div class="tbl">${hdr()}${items.map(o=>row(o)).join("")}${addF}</div></section>${grupos}`;
   }).join("");
-  GRUPOS_FUERA.forEach(([est,titulo])=>{
-    const sus=vis.filter(o=>asg(o).estado===est); if(!sus.length) return;
-    const items=sortItems(sus.slice().sort((a,b)=>SEDES.indexOf(a.sede)-SEDES.indexOf(b.sede)||porNombre(a,b))), ab=fueraOpen[est]!==false;
-    html+=`<section class="sede susp"><h2><button type="button" class="susp-t" data-e="${esc(est)}" aria-expanded="${ab}">${ab?"▾":"▸"} ${titulo}</button> <small>${sus.length} ${sus.length===1?"obra":"obras"}</small></h2>
-      <div class="tbl" ${ab?"":"hidden"}>${hdr()}${items.map(o=>row(o,true)).join("")}</div></section>`;
-  });
-  const del=OBRAS.filter(o=>asg(o).borrada);
-  if(del.length){
-    html+=`<section class="sede dels"><h2><button type="button" class="dels-t" aria-expanded="${delOpen}">${delOpen?"▾":"▸"} Obras borradas</button> <small>${del.length}</small></h2>
-      <div class="tbl" ${delOpen?"":"hidden"}>${del.map(o=>`<div class="item"><div class="delrow"><span class="t">${esc(nom(o))}</span><span class="sd">${SEDE_LABEL[o.sede]}</span>${canWrite?`<button type="button" class="act" data-restore="${o.id}">Restaurar</button>`:""}</div></div>`).join("")}</div></section>`;
-  }
   renderChips();
   main.classList.toggle("plan",planOpen);
   const pt=document.getElementById("planTop"); pt.setAttribute("aria-pressed",planOpen); pt.textContent=planOpen?"◂ Cerrar planificación":"Ver planificación ▸";

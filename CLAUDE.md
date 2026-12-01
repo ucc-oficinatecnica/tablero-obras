@@ -72,11 +72,16 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - La pantalla de código está en `index.html` (`pedirCodigo`, `probe`, clases `gate-*`). Si cambia el diseño del login, mantenela simple: logo, un campo numérico y "Entrar".
 - Limitación a tener presente: con 6 dígitos alguien podría probar números con un programa. Si hace falta más protección, alargar el código (cambiarlo en la consola no requiere tocar la página).
 
-## Obras que no cuentan (Suspendida, En stand by, Mantenimiento)
-- Las obras con etapa **Suspendida**, **En stand by** o **Mantenimiento** (constante `FUERA` en `index.html`) **no entran en el contador de obras** ni en los gráficos de arriba, ni en los números de las pestañas de sede. Se muestran aparte, debajo de las sedes, en una sección desplegable por cada una (`GRUPOS_FUERA`): "Obras suspendidas", "Obras en stand by" y "Obras en mantenimiento".
-- La tarjeta "Obras" muestra el total en curso y, abajo, cuántas hay en cada grupo (ej: "+ 1 suspendida", "+ 2 stand by").
+## Obras que no cuentan (Suspendida, En stand by, Mantenimiento, Terminada)
+- Las obras con etapa **Suspendida**, **En stand by**, **Mantenimiento** o **Terminada** (constante `FUERA` en `index.html`) **no entran en el contador de obras** ni en los gráficos de arriba, ni en los números de las pestañas de sede. Se sacan de la lista principal para ir limpiándola y se muestran en secciones desplegables (`GRUPOS_FUERA`): "Obras suspendidas", "Obras en stand by", "Obras a mantenimiento" y "Obras terminadas".
+- **Cada sección va por campus**: aparece justo debajo de la lista de su campus y solo con las obras de ese campus (el título dice el campus). No hay una sección mezclada.
+- La tarjeta "Obras" muestra el total en curso y, abajo, cuántas hay en cada grupo (ej: "+ 1 suspendida", "+ 3 terminadas").
 - **Mantenimiento** es una etapa más (`ESTADOS`, color `--e10b`/`--e10f`) y, igual que Suspendida, **no cuenta días** ni muestra semáforo. **En stand by** sigue contando solo los días que lleva ahí (`SOLO_DIAS`).
-- Una obra vuelve al conteo cuando se le cambia la etapa a cualquiera que no sea una de las tres.
+- Una obra vuelve al conteo cuando se le cambia la etapa a cualquiera que no sea una de las cuatro.
+- **Ya no hay sección "Obras borradas"** (el usuario pidió sacarla). El campo `borrada` sigue en la base y las obras borradas siguen ocultas; solo se quitó la lista para restaurarlas.
+
+## Inicio por campus
+- La página abre en "Inicio": cuatro bloques de color, uno por campus (`homeHtml`, colores `CAMP_COL`), con total de obras, semáforo (en término / por vencer / demoradas), la obra más demorada o el próximo vencimiento, y ★ ◆. Al tocar uno se abre su lista (`state.sede`) con el botón "← Todos los campus". Pestañas: Inicio, Todas y una por campus (`state.todas` marca "Todas"). Si hay búsqueda o filtros en Inicio, se muestra la lista en vez de los bloques. Siempre se arranca en Inicio.
 
 ## Obras destacadas (estrella)
 - Cada obra tiene una estrella junto al nombre (campo `destacada` en `asignaciones/<id>`, booleano; `fix()` lo conserva: no lo saques de ahí). Se marca y se saca tocando la estrella.
