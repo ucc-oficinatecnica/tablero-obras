@@ -214,6 +214,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .cp-n{font:700 17px var(--f-display);color:var(--accent)}
 .cp-big{font:700 40px/1 var(--f-display);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:8px}
 .cp-big small{font:500 13px var(--f-body);color:var(--muted)}
+.cp{color:#fff;border-color:transparent}
+.cp:hover,.cp:focus-visible{border-color:#fff;box-shadow:0 8px 24px rgba(0,30,70,.35);filter:brightness(1.08)}
+.cp .cp-n,.cp .cp-go{color:#fff}.cp-big small{color:#ffffffd9}
+.cp .sm{background:#ffffff26}.cp .sm small{color:#ffffffe6}
+.cp .sm.ok b,.cp .sm.nr b{color:#fff}.cp .sm.lt b{color:#ffd0c9}
+.cp .cp-top{color:#ffffffe6;border-top-color:#ffffff55}.cp .cp-top b{color:#fff}
+.cp .cp-t,.cp .cp-t.dst,.cp .cp-t.gst{background:#ffffff2e;color:#fff}
 .cp-sem{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
 .sm{border-radius:10px;padding:8px 4px;background:var(--surface-2)}.sm b{display:block;font:700 20px var(--f-display)}.sm small{font:500 10px var(--f-body);color:var(--muted)}
 .sm.ok b{color:#1e8a4c}.sm.nr b{color:#b57600}.sm.lt b{color:#c0392b}
@@ -1221,6 +1228,7 @@ function sortItems(items){
   const od=ORD[state.orden]; if(!od) return items;
   return items.map((o,i)=>[o,i]).sort((x,y)=>od.rk(asg(x[0]))-od.rk(asg(y[0]))||x[1]-y[1]).map(x=>x[0]);
 }
+const CAMP_COL={"CAMPUS":"#0b5394","CAMPUS URBANO":"#1f7a5a","CENTRO":"#8a5a14","RÍO CUARTO":"#6a3d8f"};
 function homeHtml(){
   const live=LIVE();
   const card=s=>{
@@ -1235,7 +1243,7 @@ function homeHtml(){
     else if(!ok.length) top="Sin plazos cargados todavía";
     const tags=[nd?`<span class="cp-t dst">★ ${nd}</span>`:"",ng?`<span class="cp-t gst">◆ ${ng}</span>`:"",otras>0?`<span class="cp-t">${otras} sin plazo</span>`:"",fu?`<span class="cp-t">+ ${fu} fuera del conteo</span>`:""].join("");
     const sem=(k,c,l)=>`<div class="sm ${c}"><b>${k}</b><small>${l}</small></div>`;
-    return `<button type="button" class="cp" data-camp="${esc(s)}"><span class="cp-n">${esc(SEDE_LABEL[s])}</span><span class="cp-big">${act.length}<small>${act.length===1?"obra en curso":"obras en curso"}</small></span><span class="cp-sem">${sem(ok.length,"ok","en término")}${sem(near.length,"nr","por vencer")}${sem(late.length,"lt","demoradas")}</span><span class="cp-top">${top}</span><span class="cp-tags">${tags}</span><span class="cp-go">Entrar →</span></button>`;
+    return `<button type="button" class="cp" style="background:${CAMP_COL[s]||"#0b5394"}" data-camp="${esc(s)}"><span class="cp-n">${esc(SEDE_LABEL[s])}</span><span class="cp-big">${act.length}<small>${act.length===1?"obra en curso":"obras en curso"}</small></span><span class="cp-sem">${sem(ok.length,"ok","en término")}${sem(near.length,"nr","por vencer")}${sem(late.length,"lt","demoradas")}</span><span class="cp-top">${top}</span><span class="cp-tags">${tags}</span><span class="cp-go">Entrar →</span></button>`;
   };
   return `<h2 class="cp-h">Elegí un campus</h2><div class="cps">${SEDES.map(card).join("")}</div>`;
 }
