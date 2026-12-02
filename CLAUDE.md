@@ -145,3 +145,8 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 ## Aviso "En espera"
 - Igual que el de demora, pero para cuando **la pelota está del otro lado**: botón "Marcar en espera" en el detalle, borde naranja punteado y reloj de arena (campo `espera`; `fix()` lo conserva). No es la etapa "En stand by".
 - Pueden estar los dos a la vez: se ven los dos íconos y el borde queda rojo.
+
+## Modo revisión
+- Botón **"Revisión: apagada / prendida"** junto a "Limpiar filtros" (se recuerda en cada pantalla, `obras-revision`). Prendido: cada obra en curso tiene una casilla; las tildadas salen de la lista principal y van a **"✓ Revisadas"** al final. Apagado: la lista se ve como siempre.
+- El tilde es compartido por el equipo (campo `revisada`; `fix()` lo conserva). **"Empezar de nuevo"** saca todos los tildes, preguntando antes. No cambia la etapa ni el conteo.
+- En Inicio los bloques de campus siguen igual, con un aviso para entrar a un campus o elegir responsable.

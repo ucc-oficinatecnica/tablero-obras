@@ -439,6 +439,13 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 .g-obj.past{background:var(--martin)}
 @media (min-width:761px) and (max-width:1150px){.hdr,.row{grid-template-columns:minmax(200px,1fr) 70px minmax(0,1.2fr) 118px minmax(0,1fr) minmax(0,1fr) 26px;gap:6px}}
 @media (max-width:760px){.row .c-fecha{grid-column:1/-1;display:flex;align-items:center;gap:8px}.lbl-f{display:inline;font-size:11px;color:var(--muted)}.row .c-fecha input{width:auto}}
+/* Modo revisión */
+.rv{flex:none;width:20px;height:20px;box-sizing:border-box;display:grid;place-items:center;border:2px solid var(--muted);border-radius:5px;background:var(--surface);color:#fff;font:800 12px/1 var(--f-body);padding:0;cursor:pointer;margin-right:4px}
+.rv[aria-checked="true"]{background:#127046;border-color:#127046}
+.rv-top{font-size:12px;color:var(--muted)}
+.rv-top b{color:var(--fg)}
+.rev h2{color:#127046}
+.rv-acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
 /* ---- Seguimiento de etapas ---- */
 .tk{flex:none;font:700 10.5px/1.3 var(--f-body);font-variant-numeric:tabular-nums;border-radius:999px;padding:2px 8px;border:1px solid transparent;white-space:nowrap;cursor:default}
 .tk.ok,.tkc.ok{background:var(--obra-soft);color:var(--obra)}
@@ -668,6 +675,7 @@ button.tk:hover{box-shadow:0 0 0 2px var(--accent-soft),0 0 0 3px var(--accent)}
       <button hidden class="sortbtn" id="plazosBtn" type="button" aria-expanded="false" aria-controls="plazosPanel">Duración general por etapa</button>
       <button hidden class="sortbtn planbtn plan-t" id="planTop" type="button" aria-pressed="false">Ver planificación ▸</button>
       <button hidden class="sortbtn" id="sortPr" type="button" aria-pressed="false">Ordenar por prioridad</button>
+      <button class="sortbtn" id="revBtn" type="button" aria-pressed="false">Revisión: apagada</button>
       <button class="clear" id="clear" type="button">Limpiar filtros</button>
       <span class="count" id="count"></span>
     </div>
@@ -735,7 +743,7 @@ const BASE = [
 ["rc-divisorios-sum","RÍO CUARTO","Divisorios SUM","",""],
 ["rc-totem","RÍO CUARTO","Tótem de señalización","",""]
 ].map(([id,sede,nombre,martin,ot,def])=>({id,sede,nombre,martin,ot,def:Object.assign({responsable:"",lleva:"",envergadura:"",sehace:"",estado:"",prioridad:"",nombre:"",borrada:false,plan:[],prog:"",limite:"",teo:[],hist:[],prev:{}},def||{})}));
-const DEF0={responsable:"",lleva:"",envergadura:"",sehace:"",estado:"",prioridad:"",nombre:"",borrada:false,orden:null,plan:[],prog:"",limite:"",teo:[],hist:[],prev:{},demorada:false,espera:false};
+const DEF0={responsable:"",lleva:"",envergadura:"",sehace:"",estado:"",prioridad:"",nombre:"",borrada:false,orden:null,plan:[],prog:"",limite:"",teo:[],hist:[],prev:{},demorada:false,espera:false,revisada:false};
 let EXTRA=[];
 let OBRAS=BASE.slice();
 function setExtra(list){EXTRA=list; OBRAS=BASE.concat(EXTRA);}
@@ -743,7 +751,7 @@ function setExtra(list){EXTRA=list; OBRAS=BASE.concat(EXTRA);}
 const SEDES=["CAMPUS","CAMPUS URBANO","CENTRO","RÍO CUARTO"];
 const SEDE_LABEL={"CAMPUS":"Campus Universitario","CAMPUS URBANO":"Campus Urbano","CENTRO":"Campus Centro","RÍO CUARTO":"Campus Río Cuarto"};
 const OT="Oficina Técnica";
-function fix(x){let l=x.lleva||""; if(l==="Estudio externo"||l==="Mixto") l=x.estudio||""; return {responsable:x.responsable||"",lleva:l,envergadura:x.envergadura||"",sehace:x.sehace||"",estado:x.estado||"",prioridad:x.prioridad||"",nombre:typeof x.nombre==="string"?x.nombre:"",borrada:x.borrada===true,destacada:x.destacada===true,demorada:x.demorada===true,espera:x.espera===true,gestionar:x.gestionar===true,orden:(typeof x.orden==="number"&&isFinite(x.orden))?x.orden:null,plan:Array.isArray(x.plan)?x.plan.filter(n=>Number.isInteger(n)&&n>=0&&n<NDAYS):[],prog:(typeof x.prog==="string"&&pYmd(x.prog))?x.prog:"",limite:(typeof x.limite==="string"&&pYmd(x.limite))?x.limite:"",teo:Array.isArray(x.teo)?x.teo.filter(t=>t&&typeof t.e==="string"&&pYmd(t.i)&&pYmd(t.f)&&diasEntre(t.i,t.f)>=0).map(t=>({e:t.e,i:t.i,f:t.f})):[],hist:Array.isArray(x.hist)?x.hist.filter(h=>h&&typeof h.e==="string"&&pYmd(h.i)&&(!h.f||pYmd(h.f))).map(h=>({e:h.e,i:h.i,f:h.f||null})):[],prev:(x.prev&&typeof x.prev==="object")?Object.fromEntries(Object.entries(x.prev).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<=3650)):{}};}
+function fix(x){let l=x.lleva||""; if(l==="Estudio externo"||l==="Mixto") l=x.estudio||""; return {responsable:x.responsable||"",lleva:l,envergadura:x.envergadura||"",sehace:x.sehace||"",estado:x.estado||"",prioridad:x.prioridad||"",nombre:typeof x.nombre==="string"?x.nombre:"",borrada:x.borrada===true,destacada:x.destacada===true,demorada:x.demorada===true,espera:x.espera===true,revisada:x.revisada===true,gestionar:x.gestionar===true,orden:(typeof x.orden==="number"&&isFinite(x.orden))?x.orden:null,plan:Array.isArray(x.plan)?x.plan.filter(n=>Number.isInteger(n)&&n>=0&&n<NDAYS):[],prog:(typeof x.prog==="string"&&pYmd(x.prog))?x.prog:"",limite:(typeof x.limite==="string"&&pYmd(x.limite))?x.limite:"",teo:Array.isArray(x.teo)?x.teo.filter(t=>t&&typeof t.e==="string"&&pYmd(t.i)&&pYmd(t.f)&&diasEntre(t.i,t.f)>=0).map(t=>({e:t.e,i:t.i,f:t.f})):[],hist:Array.isArray(x.hist)?x.hist.filter(h=>h&&typeof h.e==="string"&&pYmd(h.i)&&(!h.f||pYmd(h.f))).map(h=>({e:h.e,i:h.i,f:h.f||null})):[],prev:(x.prev&&typeof x.prev==="object")?Object.fromEntries(Object.entries(x.prev).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<=3650)):{}};}
 const PLAN_START=new Date(2026,9,5), NWEEKS=43, NDAYS=NWEEKS*5, CW=12, PW=NDAYS*CW;
 const MESES=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
 const MHUE={9:"#4a90c8",10:"#5aa6a0",11:"#8a9bb0",0:"#d9772f",1:"#e08a5a",2:"#c9a227",3:"#7bb36a",4:"#b07ac0",5:"#5f8fd6",6:"#d46a8a"};
@@ -960,6 +968,8 @@ let firma=""; try{firma=localStorage.getItem("obras-firma")||""}catch(e){}
 let tipoSel="nota";
 const fmtDate=t=>{try{return new Date(t).toLocaleDateString("es-AR",{day:"numeric",month:"numeric"})}catch(e){return ""}};
 const state={todas:false,sede:"",q:"",resp:"",quien:"",lleva:"",env:"",sh:"",est:"",pr:"",plazo:"",sortPr:false,orden:"",quick:""};
+// Modo revisión: se prende en cada pantalla; los tildes ("revisada") son compartidos
+let revision=false, revConfirm=false; try{revision=localStorage.getItem("obras-revision")==="1"}catch(e){}
 try{const s=JSON.parse(localStorage.getItem("obras-filtros")||"null"); if(s) Object.assign(state,s,{quick:""});}catch(e){}
 // Sacados de la barra de arriba: no dejar activos filtros u orden que ya no se pueden apagar
 state.plazo=""; state.sortPr=false; state.quien=""; state.resp="";
@@ -1226,6 +1236,7 @@ const vencida=a=>!!a.limite&&a.estado!=="Terminada"&&diasEntre(a.limite,hoyS())>
 function celdaFecha(o,a){
   return `<div class="c-fecha ${vencida(a)?"past":a.limite?"":"sin"}"><span class="lbl-f">Fecha objetivo</span><input type="date" id="fo-${o.id}" data-id="${o.id}" data-lim value="${esc(a.limite)}" aria-label="Fecha objetivo de ${esc(nom(o))}" title="${vencida(a)?"La fecha objetivo ya pasó":"Fecha objetivo"}" ${canWrite?"":"disabled"}></div>`;
 }
+const casillaRev=(o,a)=>!revision||FUERA.includes(a.estado)?"":`<button type="button" class="rv" role="checkbox" data-rv="${o.id}" aria-checked="${!!a.revisada}" title="${a.revisada?"Revisada: tocá para devolverla a la lista":"Marcar como revisada"}" aria-label="Revisada: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.revisada?"✓":""}</button>`;
 function row(o,showSede){
   const a=asg(o);
   const done=a.responsable&&a.lleva&&a.envergadura;
@@ -1247,7 +1258,7 @@ function row(o,showSede){
   return `<div class="item ${done?"done":""} ${isOpen?"open":""} ${sgOpen?"sgopen":""} ${a.estado==="Suspendida"?"no":FUERA.includes(a.estado)?"fu":""}" id="o-${o.id}">
     <div class="row">
       <div class="main-cell">
-        <div class="nm"><button class="ed" type="button" data-ed="${o.id}" data-v="${a.envergadura}" title="Envergadura: ${a.envergadura||"sin definir"} (tocá para cambiar)" aria-label="Envergadura de ${esc(nom(o))}: ${a.envergadura||"sin definir"}" ${canWrite?"":"disabled"}>${a.envergadura?a.envergadura[0]:""}</button><button class="st${a.destacada?" on":""}" type="button" data-star="${o.id}" aria-pressed="${!!a.destacada}" title="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}" aria-label="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.destacada?"★":"☆"}</button><button class="rx${a.gestionar?" on":""}" type="button" data-rayo="${o.id}" aria-pressed="${!!a.gestionar}" title="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}" aria-label="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.gestionar?"◆":"◇"}</button><input class="nmin" id="nm-${o.id}" data-id="${o.id}" data-f="nombre" value="${esc(nom(o))}" aria-label="Nombre de la obra" title="Tocá para editar el nombre" ${canWrite?"":"readonly"}>${showSede&&!state.sede?`<span class="sd">${SEDE_LABEL[o.sede]}</span>`:""}${planOpen?`<button class="chev sgt" type="button" data-sgtoggle="${o.id}" aria-expanded="${sgOpen}" title="Ver seguimiento de etapas" aria-label="Seguimiento de etapas de ${esc(nom(o))}">▸</button>`:""}</div>
+        <div class="nm">${casillaRev(o,a)}<button class="ed" type="button" data-ed="${o.id}" data-v="${a.envergadura}" title="Envergadura: ${a.envergadura||"sin definir"} (tocá para cambiar)" aria-label="Envergadura de ${esc(nom(o))}: ${a.envergadura||"sin definir"}" ${canWrite?"":"disabled"}>${a.envergadura?a.envergadura[0]:""}</button><button class="st${a.destacada?" on":""}" type="button" data-star="${o.id}" aria-pressed="${!!a.destacada}" title="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}" aria-label="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.destacada?"★":"☆"}</button><button class="rx${a.gestionar?" on":""}" type="button" data-rayo="${o.id}" aria-pressed="${!!a.gestionar}" title="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}" aria-label="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.gestionar?"◆":"◇"}</button><input class="nmin" id="nm-${o.id}" data-id="${o.id}" data-f="nombre" value="${esc(nom(o))}" aria-label="Nombre de la obra" title="Tocá para editar el nombre" ${canWrite?"":"readonly"}>${showSede&&!state.sede?`<span class="sd">${SEDE_LABEL[o.sede]}</span>`:""}${planOpen?`<button class="chev sgt" type="button" data-sgtoggle="${o.id}" aria-expanded="${sgOpen}" title="Ver seguimiento de etapas" aria-label="Seguimiento de etapas de ${esc(nom(o))}">▸</button>`:""}</div>
       </div>
       <div class="c-pr">${sel("pr","prioridad",PR,a.prioridad,"—","Prioridad")}</div>
       <div class="c-est${marcasEtapa(a)}">${iconosEtapa(a)}${sel("es","estado",ESTADOS,a.estado,"Estado / Etapa","Estado")}${planOpen?`<span class="lanes" aria-hidden="true"><b>Real</b><b>Previsto</b></span>`:""}</div>
@@ -1319,6 +1330,15 @@ function homeHtml(){
   };
   return `<div class="cps">${SEDES.map(card).join("")}</div>`;
 }
+// Sección final del modo revisión. "Empezar de nuevo" saca los tildes de todas las obras, preguntando antes
+const todasRevisadas=()=>LIVE().filter(o=>asg(o).revisada);
+function barraRevisadas(hechas){
+  const n=todasRevisadas().length; if(!n) return "";
+  const acc=!canWrite?"":revConfirm
+    ?`<span class="warn-t">¿Sacar los ${n} tildes de todo el equipo?</span><button type="button" class="act danger" data-rvr="si">Sí, empezar de nuevo</button><button type="button" class="act" data-rvr="no">Cancelar</button>`
+    :`<button type="button" class="act" data-rvr="ask">Empezar de nuevo</button>`;
+  return `<section class="sede rev"><div class="sh-h"><h2>✓ Revisadas</h2><span class="sh-n">${hechas.length} ${hechas.length===1?"obra":"obras"}</span><span class="rv-acc">${acc}</span></div>${hechas.length?`<div class="tbl">${hdr()}${hechas.map(o=>row(o,true)).join("")}</div>`:""}</section>`;
+}
 function renderList(){
   const main=document.getElementById("main");
   const vis=LIVE().filter(matches);
@@ -1326,16 +1346,19 @@ function renderList(){
   document.getElementById("count").textContent=`${vis.filter(o=>!isFuera(o)).length} de ${LIVE().filter(o=>!isFuera(o)).length} obras`;
   const noFilter=!state.q&&!state.resp&&!state.quien&&!state.lleva&&!state.env&&!state.est&&!state.pr&&!state.plazo;
   renderQuien();
+  const rb=document.getElementById("revBtn"); rb.setAttribute("aria-pressed",revision); rb.textContent=revision?"Revisión: prendida":"Revisión: apagada";
   const vista=[state.sede,state.todas,state.quien].join("|"); if(vista!==fueraVista){fueraVista=vista; fueraOpen={};}
-  if(!state.sede&&!state.todas&&noFilter){ renderChips(); main.innerHTML=homeHtml(); return; }
-  const dest=sortItems(act.filter(o=>asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porNombre));
+  if(!state.sede&&!state.todas&&noFilter){ renderChips(); main.innerHTML=(revision?`<div class="rv-top">Revisión prendida: entrá a un campus o elegí un responsable para tildar las obras.</div>`:"")+homeHtml(); return; }
+  // Con la revisión prendida, las tildadas salen de la lista principal y van juntas al final
+  const pend=revision?act.filter(o=>!asg(o).revisada):act, hechas=revision?sortItems(act.filter(o=>asg(o).revisada).sort(porNombre)):[];
+  const dest=sortItems(pend.filter(o=>asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porNombre));
   let html=state.sede?`<button type="button" class="back" data-home>← Todos los campus</button>`:"";
   html+=dest.length?`<section class="sede dst"><h2>★ Obras destacadas <small>${dest.length} ${dest.length===1?"obra":"obras"}</small></h2><div class="tbl">${hdr()}${dest.map(o=>row(o,true)).join("")}</div></section>`:"";
-  const ges=sortItems(act.filter(o=>asg(o).gestionar&&!asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porNombre));
+  const ges=sortItems(pend.filter(o=>asg(o).gestionar&&!asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porNombre));
   if(ges.length) html+=`<section class="sede gst"><h2>◆ Obras importantes <small>${ges.length} ${ges.length===1?"obra":"obras"}</small></h2><div class="tbl">${hdr()}${ges.map(o=>row(o,true)).join("")}</div></section>`;
   html+=SEDES.map(s=>{
     if(state.sede&&state.sede!==s) return "";
-    const items=sortItems(act.filter(o=>o.sede===s&&!asg(o).destacada&&!(asg(o).gestionar)).sort(porNombre));
+    const items=sortItems(pend.filter(o=>o.sede===s&&!asg(o).destacada&&!(asg(o).gestionar)).sort(porNombre));
     const grupos=GRUPOS_FUERA.map(([est,titulo])=>{
       const sus=vis.filter(o=>o.sede===s&&asg(o).estado===est); if(!sus.length) return "";
       const its=sortItems(sus.slice().sort(porNombre)), ab=!!fueraOpen[s+"|"+est];
@@ -1348,6 +1371,11 @@ function renderList(){
     return `<section class="sede"><div class="sh-h"><h2>${SEDE_LABEL[s]}</h2><span class="sh-n">${base.length} ${base.length===1?"obra":"obras"}${nd?` · ${nd} ${nd===1?"destacada":"destacadas"} arriba`:""}${ng?` · ${ng} ${ng===1?"importante":"importantes"} arriba`:""}</span><span class="sh-p" title="${asignadas} de ${base.length} con responsable"><span class="pbar"><i style="width:${base.length?Math.round(asignadas/base.length*100):0}%"></i></span>${asignadas}/${base.length} con responsable</span></div>
       <div class="tbl">${hdr()}${items.map(o=>row(o)).join("")}${addF}</div></section>${grupos}`;
   }).join("");
+  if(revision){
+    const volver=state.sede?`<button type="button" class="back" data-home>← Todos los campus</button>`:"";
+    const resumen=`<div class="rv-top">Falta revisar: <b>${pend.length}</b> · Revisadas: <b>${hechas.length}</b></div>`;
+    html=volver+resumen+html.slice(volver.length)+barraRevisadas(hechas);
+  }
   renderChips();
   main.classList.toggle("plan",planOpen);
   const pt=document.getElementById("planTop"); pt.setAttribute("aria-pressed",planOpen); pt.textContent=planOpen?"◂ Cerrar planificación":"Ver planificación ▸";
@@ -1436,6 +1464,11 @@ document.addEventListener("click",e=>{
   if(ord){state.orden=state.orden===ord.dataset.ord?"":ord.dataset.ord; saveFilters(); renderStats(); renderList(); return;}
   const rayo=e.target.closest(".rx[data-rayo]");
   if(rayo){const id=rayo.dataset.rayo, o=OBRAS.find(x=>x.id===id); if(o&&canWrite){const on=!asg(o).gestionar; save(id,on?{gestionar:true,destacada:false}:{gestionar:false}); renderList();} return;}
+  if(e.target.closest("#revBtn")){revision=!revision; revConfirm=false; try{localStorage.setItem("obras-revision",revision?"1":"0")}catch(err){} renderList(); return;}
+  const rv=e.target.closest("[data-rv]");
+  if(rv){const id=rv.dataset.rv, o=OBRAS.find(x=>x.id===id); if(o&&canWrite){save(id,{revisada:!asg(o).revisada}); renderList();} return;}
+  const rvr=e.target.closest("[data-rvr]");
+  if(rvr){ if(rvr.dataset.rvr==="si"&&canWrite) todasRevisadas().forEach(o=>save(o.id,{revisada:false})); revConfirm=rvr.dataset.rvr==="ask"; renderList(); return;}
   const es=e.target.closest("[data-espera]");
   if(es){const id=es.dataset.espera, o=OBRAS.find(x=>x.id===id); if(o&&canWrite){save(id,{espera:!asg(o).espera}); renderList();} return;}
   const dm=e.target.closest("[data-demora]");
