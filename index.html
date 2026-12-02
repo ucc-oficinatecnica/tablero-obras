@@ -319,8 +319,6 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 .susp-t{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--muted);background:none;border:0;padding:0;cursor:pointer}
 .susp .item.no .main-cell,.susp .item.no .c-lleva,.susp .item.no .c-resp{opacity:.6}
 .chev{position:relative}
-.c-chev{position:relative}
-.ncount{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:var(--surface);font:700 10px/16px var(--f-body);text-align:center;padding:0 3px;pointer-events:none}
 .cm.nota .tag{background:var(--accent-soft);color:var(--accent)}
 .cm.nota p{color:var(--fg)}
 .cm.nota .dt{color:var(--muted);font-size:11px}
@@ -1182,7 +1180,7 @@ function row(o,showSede){
       <div class="c-est">${sel("es","estado",ESTADOS,a.estado,"Estado / Etapa","Estado")}${planOpen?`<span class="lanes" aria-hidden="true"><b>Real</b><b>Previsto</b></span>`:""}</div>
       <div class="c-lleva"><input id="l-${o.id}" list="lleva-list" data-id="${o.id}" data-f="lleva" value="${esc(a.lleva)}" placeholder="Oficina Técnica o estudio" aria-label="Quién lleva ${esc(nom(o))}" ${canWrite?"":"disabled"}></div>
       <div class="c-resp"><input id="r-${o.id}" list="people" data-id="${o.id}" data-f="responsable" value="${esc(a.responsable)}" placeholder="Responsable" aria-label="Responsable de ${esc(nom(o))}" ${canWrite?"":"disabled"}></div>
-      <span class="c-chev"><button class="chev" type="button" data-toggle="${o.id}" aria-expanded="${isOpen}" aria-label="Ver comentarios">▸</button>${ns.length?`<span class="ncount" aria-label="${ns.length} notas">${ns.length}</span>`:""}</span>
+      <span class="c-chev"><button class="chev" type="button" data-toggle="${o.id}" aria-expanded="${isOpen}" aria-label="Ver comentarios">▸</button></span>
       ${planOpen?`<div class="gt" style="width:2580px;background-image:${PLAN_BG}">${barsHtml(a)}${TODAY_IDX>=0?`<i class="g-today" style="left:${TODAY_IDX*CW+CW/2}px"></i>`:""}</div>`:""}
     </div>
     ${planOpen?`<div class="sgpanel" ${sgOpen?"":"hidden"}>${seguimientoHtml(o,a)}</div>`:""}
