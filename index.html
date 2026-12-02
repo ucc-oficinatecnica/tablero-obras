@@ -329,6 +329,8 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 .cm.nota p{color:var(--fg)}
 .cm.nota .dt{color:var(--muted);font-size:11px}
 .ndel{font:600 10.5px var(--f-body);color:var(--muted);background:none;border:0;padding:0 4px;cursor:pointer;text-decoration:underline}
+.cm-ta{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:12px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical}
+.cm-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;white-space:normal}
 .nform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:760px}
 .nform select{flex:0 0 92px}
 .nform .nfirma{flex:0 0 130px}
@@ -1170,18 +1172,39 @@ function renderPlazos(){
       :`<div class="pz-a"><span>Hay <b>${sinFecha}</b> ${sinFecha===1?"obra":"obras"} con etapa pero sin fecha de inicio, así que todavía no cuentan días.</span><button type="button" class="act" data-pzask ${dis}>Usar hoy como inicio en todas</button></div>`):""}`;
 }
 
+// Editar y borrar comentarios: cualquiera del equipo puede. comCambios[obra][clave] = {t: texto nuevo} o {x: true} (borrado)
+let comCambios={}, cmAbierto=null;
+const cambioDe=(obra,k)=>(comCambios[obra]||{})[k]||{};
+function textoActual(obra,k){
+  const c=cambioDe(obra,k); if(c.t) return c.t;
+  if(k.startsWith("base-")){const o=OBRAS.find(x=>x.id===obra); return (o&&o[k.slice(5)])||"";}
+  const n=(notes[obra]||[]).find(x=>x.id===k); return n?n.texto:"";
+}
+function entrada(obra,k,cabeza,texto){
+  const c=cambioDe(obra,k); if(c.x) return "";
+  const t=c.t||texto, a=cmAbierto&&cmAbierto.obra===obra&&cmAbierto.k===k?cmAbierto:null;
+  const btn=(ac,lbl,cls)=>`<button type="button" class="${cls||"ndel"}" data-cm="${ac}" data-ob="${esc(obra)}" data-k="${esc(k)}">${lbl}</button>`;
+  const puede=db&&canWrite&&myId;
+  if(a&&a.modo==="edit") return `<div class="ent">${cabeza}<textarea class="cm-ta" id="cm-edit" data-id="${esc(obra)}" maxlength="4000" rows="${Math.min(8,Math.max(2,a.texto.split("\n").length+1))}" aria-label="Texto del comentario">${esc(a.texto)}</textarea><span class="cm-acts">${btn("save","Guardar","act pri")}${btn("cancel","Cancelar","act")}</span></div>`;
+  if(a&&a.modo==="ask") return `<div class="ent">${cabeza}<br>${esc(t)}<span class="cm-acts"><span class="warn-t">¿Borrar este comentario?</span>${btn("del","Sí, borrar","act danger")}${btn("cancel","Cancelar","act")}</span></div>`;
+  return `<div class="ent">${cabeza}${puede?` ${btn("edit","Editar")}${btn("ask","Borrar")}`:""}<br>${esc(t)}</div>`;
+}
+
 function row(o,showSede){
   const a=asg(o);
   const done=a.responsable&&a.lleva&&a.envergadura;
   const ns=(notes[o.id]||[]);
-  const own=n=>n.autor&&n.autor===myId?` <button type="button" class="ndel" data-del="${n.id}" aria-label="Borrar comentario">Borrar</button>`:"";
   const block=(cls,lab,orig,origDate,tipo)=>{
-    const ents=[]; if(orig) ents.push(`<div class="ent"><span class="dt">${origDate}</span><br>${esc(orig)}</div>`);
-    ns.filter(n=>n.tipo===tipo).forEach(n=>ents.push(`<div class="ent"><span class="dt">${fmtDate(n.fecha)}</span>${own(n)}<br>${esc(n.texto)}</div>`));
-    return ents.length?`<div class="cm ${cls}"><span class="tag">${lab}</span><div class="ents">${ents.join("")}</div></div>`:"";
+    const ents=[]; if(orig) ents.push(entrada(o.id,"base-"+tipo,`<span class="dt">${origDate}</span>`,orig));
+    ns.filter(n=>n.tipo===tipo).forEach(n=>ents.push(entrada(o.id,n.id,`<span class="dt">${fmtDate(n.fecha)}</span>`,n.texto)));
+    const html=ents.join("");
+    return html?`<div class="cm ${cls}"><span class="tag">${lab}</span><div class="ents">${html}</div></div>`:"";
   };
   const cms=block("martin","Martín",o.martin,"14/10","martin")+block("ot","OT",o.ot,"15/10","ot");
-  const notesHtml=ns.filter(n=>n.tipo!=="martin"&&n.tipo!=="ot").map(n=>`<div class="cm nota"><span class="tag">Nota</span><div class="ents"><div class="ent"><b>${esc(n.firma||names[n.autor]||"Alguien")}</b> <span class="dt">${fmtDate(n.fecha)}</span>${own(n)}<br>${esc(n.texto)}</div></div></div>`).join("");
+  const notesHtml=ns.filter(n=>n.tipo!=="martin"&&n.tipo!=="ot").map(n=>{
+    const html=entrada(o.id,n.id,`<b>${esc(n.firma||names[n.autor]||"Alguien")}</b> <span class="dt">${fmtDate(n.fecha)}</span>`,n.texto);
+    return html?`<div class="cm nota"><span class="tag">Nota</span><div class="ents">${html}</div></div>`:"";
+  }).join("");
   const isOpen=open.has(o.id);
   const sel=(cls,f,opts,v,ph,lbl)=>`<select class="${cls} ${v?"":"empty"}" id="${f}-${o.id}" data-id="${o.id}" data-f="${f}" data-v="${esc(v)}" aria-label="${lbl} de ${esc(nom(o))}" ${canWrite?"":"disabled"}><option value="">${ph}</option>${opts.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("")}</select>`;
   const sgOpen=planOpen&&openSg.has(o.id);
@@ -1300,7 +1323,7 @@ function renderAll(){renderStats();renderTabs();renderRespFilter();renderPlazoFi
 function refreshFromStore(){
   if(painting){pendingRefresh=true; return;}
   const ae=document.activeElement;
-  const focusId=ae&&ae.id&&ae.tagName==="INPUT"&&ae.dataset.id?ae.id:null;
+  const focusId=ae&&ae.id&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA")&&ae.dataset.id?ae.id:null;
   const val=focusId?ae.value:null, sel=focusId?[ae.selectionStart,ae.selectionEnd]:null;
   renderAll();
   if(focusId){const el=document.getElementById(focusId); if(el){el.value=val; el.focus(); try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
@@ -1441,9 +1464,23 @@ document.addEventListener("submit",async e=>{
   inp.disabled=false; const again=document.getElementById("n-"+id); if(again) again.focus();
 });
 document.addEventListener("click",async e=>{
-  const b=e.target.closest(".ndel"); if(!b||!db) return;
-  try{await db.doc("comentarios/"+b.dataset.del).delete();}catch(err){}
+  const b=e.target.closest("[data-cm]"); if(!b||!db) return;
+  const ac=b.dataset.cm, obra=b.dataset.ob, k=b.dataset.k;
+  if(ac==="edit"||ac==="ask"){
+    cmAbierto={obra,k,modo:ac,texto:ac==="edit"?textoActual(obra,k):""}; renderList();
+    const t=document.getElementById("cm-edit"); if(t){t.focus(); t.setSelectionRange(t.value.length,t.value.length);}
+    return;
+  }
+  if(ac==="cancel"){cmAbierto=null; renderList(); return;}
+  let cambio;
+  if(ac==="del") cambio={x:true};
+  else { const t=((cmAbierto&&cmAbierto.texto)||"").trim(); if(!t) return; cambio={t:t.slice(0,4000)}; }
+  const previo=cmAbierto; cmAbierto=null;
+  // Los cambios se guardan aparte: el comentario original no se pisa ni se elimina de la base
+  try{const p=db.doc("asignaciones/coms-"+obra).set({c:{[k]:cambio}},{merge:true}); renderList(); await p;}
+  catch(err){cmAbierto=previo; renderList(); showNotice("No se pudo guardar el cambio del comentario. Probá de nuevo.");}
 });
+document.addEventListener("input",e=>{if(e.target.id==="cm-edit"&&cmAbierto) cmAbierto.texto=e.target.value;});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".nmin")){e.preventDefault(); e.target.blur();}});
 document.addEventListener("input",e=>{if(e.target.matches(".ntipo")){tipoSel=e.target.value; const fi=e.target.parentElement.querySelector(".nfirma"); if(fi) fi.hidden=tipoSel!=="nota"; const sv=document.getElementById("s-"+e.target.closest(".nform").dataset.nf); if(sv) sv.textContent="";} if(e.target.matches(".nfirma")){firma=e.target.value; try{localStorage.setItem("obras-firma",firma.trim())}catch(err){} document.querySelectorAll(".nfirma").forEach(x=>{if(x!==e.target) x.value=firma;});}});
 document.addEventListener("change",e=>{
@@ -1524,7 +1561,7 @@ renderAll();
   quitarCubierta();
   const iniciar=()=>{
   db.collection("asignaciones").onSnapshot(snap=>{
-    const next={}; snap.docs.forEach(doc=>{ if(doc.exists){const x=doc.data(); next[doc.id]=fix(x);}});
+    const next={}, cambios={}; snap.docs.forEach(doc=>{ if(doc.exists){const x=doc.data(); if(doc.id.startsWith("coms-")) cambios[doc.id.slice(5)]=x.c||{}; else next[doc.id]=fix(x);}}); comCambios=cambios;
     remote=next; DEFPREV=(next["config-plazos"]&&next["config-plazos"].prev)||{}; refreshFromStore();
   },err=>{ if(err&&err.code==="permission-denied"){location.reload(); return;} showNotice("Se cortó la conexión con los datos compartidos. Recargá la página.");});
   db.collection("obras").orderBy("creado").onSnapshot(snap=>{

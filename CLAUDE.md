@@ -127,3 +127,8 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - Al tocar uno se muestran todas las obras donde esa persona figura en **Responsable**, de todos los campus; tocarlo de nuevo (o la ✕ del cartel "Obras de") vuelve a Inicio (`state.quien`). No queda guardado al recargar.
 - El nombre se busca como palabra suelta (`estaEtiquetado`): una obra de "Gabi y Vico" aparece en las dos personas.
 - El desplegable "Responsable: todos" quedó oculto (el usuario pidió sacarlo porque ya están los botones).
+
+## Editar y borrar comentarios
+- Cada comentario (los fijos del 14/10 y 15/10, los de Martín, OT y las notas) tiene **Editar** y **Borrar**, y lo puede usar **cualquiera del equipo** (el usuario lo pidió). Borrar pregunta antes.
+- No se toca el original: el cambio se guarda en `asignaciones/coms-<id de obra>`, campo `c`, como `{clave: {t: texto}}` o `{clave: {x: true}}` (clave = id del comentario, o `base-martin` / `base-ot`). Así no hizo falta cambiar `firestore.rules` y se puede recuperar lo borrado sacando esa entrada.
+- La búsqueda todavía mira el texto original de los comentarios fijos.
