@@ -202,7 +202,14 @@ h1{font-family:var(--f-display);font-weight:900;font-size:clamp(22px,3.6vw,32px)
 
 .toolbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-.tb{display:grid;gap:10px}
+.tb{display:grid;gap:10px;position:relative}
+/* Botones por responsable: al costado de la lista si hay lugar; si no, en fila debajo del buscador */
+.quien{display:flex;flex-wrap:wrap;gap:6px}
+.quien button{font:700 13px/1 var(--f-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 16px;cursor:pointer}
+.quien button:hover{border-color:var(--accent)}
+.quien button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+@media (max-width:500px){.quien{flex-wrap:nowrap;gap:5px}.quien button{flex:1 1 auto;padding:8px 4px;font-size:12px}}
+@media (min-width:1440px){.quien{position:absolute;left:100%;top:calc(100% + 24px);width:120px;margin-left:8px;flex-direction:column;gap:10px}.quien button{padding-block:13px}}
 .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .tab{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 12px;font:600 12px var(--f-body);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .tab em{font-style:normal;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
@@ -642,6 +649,7 @@ button.tk:hover{box-shadow:0 0 0 2px var(--accent-soft),0 0 0 3px var(--accent)}
     </div>
     <div class="chips" id="chips" hidden>
     </div>
+    <div class="quien" id="quien" role="group" aria-label="Ver las obras de un responsable"></div>
   </div>
 </div>
 
@@ -927,10 +935,10 @@ let editing=null, confirmDel=null, delOpen=false;
 let firma=""; try{firma=localStorage.getItem("obras-firma")||""}catch(e){}
 let tipoSel="nota";
 const fmtDate=t=>{try{return new Date(t).toLocaleDateString("es-AR",{day:"numeric",month:"numeric"})}catch(e){return ""}};
-const state={todas:false,sede:"",q:"",resp:"",lleva:"",env:"",sh:"",est:"",pr:"",plazo:"",sortPr:false,orden:"",quick:""};
+const state={todas:false,sede:"",q:"",resp:"",quien:"",lleva:"",env:"",sh:"",est:"",pr:"",plazo:"",sortPr:false,orden:"",quick:""};
 try{const s=JSON.parse(localStorage.getItem("obras-filtros")||"null"); if(s) Object.assign(state,s,{quick:""});}catch(e){}
 // Sacados de la barra de arriba: no dejar activos filtros u orden que ya no se pueden apagar
-state.plazo=""; state.sortPr=false;
+state.plazo=""; state.sortPr=false; state.quien="";
 // Siempre se arranca en el inicio con los cuatro campus; después se elige uno
 state.sede=""; state.todas=false;
 function saveFilters(){try{localStorage.setItem("obras-filtros",JSON.stringify(state))}catch(e){}}
@@ -952,7 +960,15 @@ function matches(o){
   if(state.est==="__none"){ if(a.estado) return false; } else if(state.est && a.estado!==state.est) return false;
   if(state.env==="__none"){ if(a.envergadura) return false; } else if(state.env && a.envergadura!==state.env) return false;
   if(state.plazo){const k=plazo(o).k; const ok={ok:["ok"],near:["near"],late:["late"],sin:["nodate","free"]}[state.plazo]||[]; if(!ok.includes(k)) return false;}
+  if(state.quien&&!estaEtiquetado(a.responsable,state.quien)) return false;
   return true;
+}
+
+// Botones por responsable: el nombre tiene que aparecer como palabra suelta, así "Gabi y Vico" cuenta para los dos
+const RESPONSABLES=["Agus","Fla","Vico","Vicky","Gabi"];
+function estaEtiquetado(texto,persona){return norm(texto).split(/[^a-z0-9]+/).includes(norm(persona));}
+function renderQuien(){
+  document.getElementById("quien").innerHTML=RESPONSABLES.map(p=>`<button type="button" data-quien="${p}" aria-pressed="${state.quien===p}" title="${state.quien===p?"Volver a ver todo":"Ver las obras de "+p}">${p}</button>`).join("");
 }
 
 const ordBtn=(k,t)=>`<button type="button" class="ord" data-ord="${k}" aria-pressed="${state.orden===k}" title="${state.orden===k?"Volver al orden de antes":"Ordenar la lista por "+t.toLowerCase()}">${t}</button>`;
@@ -990,11 +1006,11 @@ function renderStats(){
     <div class="card c-lleva"><h3>${ordBtn("lleva","Quién lo lleva")}</h3><div class="dn-w"><div class="dn" style="background:conic-gradient(var(--accent) 0 ${aOT}deg,var(--ot) ${aOT}deg ${aOT+aEs}deg,var(--surface-2) ${aOT+aEs}deg 360deg)"><span><b>${pct}%</b><small>OT</small></span></div>
       <div class="lgs">${item("lleva",OT,"Oficina Técnica",nOT,"var(--accent)")}${item("lleva","__estudio","Estudios",nEs,"var(--ot)")}${sinLl?item("lleva","__none","Sin definir",sinLl,none):""}</div></div></div>`;
 }
-const CHIP_LBL={pr:"Prioridad",est:"Etapa",lleva:"Quién lo lleva",env:"Envergadura",resp:"Responsable",plazo:"Plazo"};
+const CHIP_LBL={pr:"Prioridad",est:"Etapa",lleva:"Quién lo lleva",env:"Envergadura",resp:"Responsable",quien:"Obras de",plazo:"Plazo"};
 function chipVal(f,v){if(f==="plazo") return {ok:"En término",near:"Próxima a vencer",late:"Demorada",sin:"Sin fecha o sin previsto"}[v]||v; if(v==="__none") return "sin definir"; if(v==="__estudio") return "Estudios externos"; return v;}
 function renderChips(){
   const el=document.getElementById("chips"); const out=[];
-  ["pr","est","lleva","env","resp","plazo"].forEach(f=>{if(state[f]) out.push(`<button type="button" class="chip" data-unset="${f}">${CHIP_LBL[f]}: <b>${esc(chipVal(f,state[f]))}</b> <span aria-hidden="true">✕</span></button>`);});
+  ["quien","pr","est","lleva","env","resp","plazo"].forEach(f=>{if(state[f]) out.push(`<button type="button" class="chip" data-unset="${f}">${CHIP_LBL[f]}: <b>${esc(chipVal(f,state[f]))}</b> <span aria-hidden="true">✕</span></button>`);});
   if(state.q) out.push(`<button type="button" class="chip" data-unset="q">Búsqueda: <b>${esc(state.q)}</b> <span aria-hidden="true">✕</span></button>`);
   const filtrando=out.length>0;
   if(ORD[state.orden]) out.push(`<button type="button" class="chip" data-unset="orden">Orden: <b>${esc(ORD[state.orden].txt)}</b> <span aria-hidden="true">✕</span></button>`);
@@ -1250,8 +1266,9 @@ function renderList(){
   const vis=LIVE().filter(matches);
   const act=vis.filter(o=>!isFuera(o));
   document.getElementById("count").textContent=`${vis.filter(o=>!isFuera(o)).length} de ${LIVE().filter(o=>!isFuera(o)).length} obras`;
-  const noFilter=!state.q&&!state.resp&&!state.lleva&&!state.env&&!state.est&&!state.pr&&!state.plazo;
-  if(!state.sede&&!state.todas&&noFilter){ main.innerHTML=homeHtml(); return; }
+  const noFilter=!state.q&&!state.resp&&!state.quien&&!state.lleva&&!state.env&&!state.est&&!state.pr&&!state.plazo;
+  renderQuien();
+  if(!state.sede&&!state.todas&&noFilter){ renderChips(); main.innerHTML=homeHtml(); return; }
   const dest=sortItems(act.filter(o=>asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porNombre));
   let html=state.sede?`<button type="button" class="back" data-home>← Todos los campus</button>`:"";
   html+=dest.length?`<section class="sede dst"><h2>★ Obras destacadas <small>${dest.length} ${dest.length===1?"obra":"obras"}</small></h2><div class="tbl">${hdr()}${dest.map(o=>row(o,true)).join("")}</div></section>`:"";
@@ -1390,6 +1407,12 @@ document.addEventListener("click",e=>{
   if(b){const id=b.dataset.id,f=b.dataset.f,v=b.dataset.v; const cur=asg(OBRAS.find(x=>x.id===id))[f];
     const nv=cur===v?"":v; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===nv));
     save(id,{[f]:nv}); return;}
+  const qn=e.target.closest("[data-quien]");
+  // Al elegir una persona se muestra lo suyo en todos los campus; tocarla de nuevo lo saca
+  if(qn){state.quien=state.quien===qn.dataset.quien?"":qn.dataset.quien; state.sede=""; state.todas=false; saveFilters(); renderTabs(); renderList();
+    const tb=document.querySelector(".toolbar"), arriba=document.getElementById("stats").getBoundingClientRect().bottom+scrollY;
+    if(tb&&scrollY>arriba) window.scrollTo({top:arriba,behavior:"smooth"});
+    return;}
   const un=e.target.closest("[data-unset]");
   if(un){state[un.dataset.unset]=""; syncFilterInputs(); saveFilters(); renderAll(); return;}
   const mn=e.target.closest(".mini,.lg,.bub,.colb,.hb,.lg-mini");
@@ -1469,7 +1492,7 @@ document.getElementById("sortPr").addEventListener("click",e=>{state.sortPr=!sta
 document.getElementById("fEst").addEventListener("change",e=>{state.est=e.target.value; saveFilters(); renderStats(); renderList();});
 document.getElementById("fEnv").addEventListener("change",e=>{state.env=e.target.value; saveFilters(); renderStats(); renderList();});
 document.getElementById("fPlazo").addEventListener("change",e=>{state.plazo=e.target.value; saveFilters(); renderList();});
-document.getElementById("clear").addEventListener("click",()=>{Object.assign(state,{sede:"",q:"",resp:"",lleva:"",env:"",sh:"",est:"",pr:"",plazo:"",sortPr:false,orden:""}); syncFilterInputs(); saveFilters(); renderAll();});
+document.getElementById("clear").addEventListener("click",()=>{Object.assign(state,{sede:"",q:"",resp:"",quien:"",lleva:"",env:"",sh:"",est:"",pr:"",plazo:"",sortPr:false,orden:""}); syncFilterInputs(); saveFilters(); renderAll();});
 function syncFilterInputs(){document.getElementById("q").value=state.q; document.getElementById("fLleva").value=state.lleva; document.getElementById("fEnv").value=state.env; document.getElementById("fEst").value=state.est; document.getElementById("fPr").value=state.pr; document.getElementById("fPlazo").value=state.plazo||""; document.getElementById("sortPr").setAttribute("aria-pressed",!!state.sortPr);}
 
 document.getElementById("fEst").innerHTML=`<option value="">Estado / Etapa: todos</option>`+ESTADOS.map(x=>`<option>${x}</option>`).join("")+`<option value="__none">Sin estado</option>`;

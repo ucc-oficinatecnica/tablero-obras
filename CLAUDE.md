@@ -121,3 +121,8 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 
 - **Capas del calendario** (Vacaciones, Académico, Feriados, Fechas límite de obras): son interruptores (`.cl-cap`, color por capa en `--lc`). **Académico arranca apagada y se vuelve a apagar cada vez que se abre el calendario** (el usuario decide cuándo prenderla; está en `abrir`). En el panel de Feriados y académico, la solapa académica también muestra primero lo que viene y deja los anteriores detrás de "Ver los anteriores".
 - **Alineación del encabezado:** el selector Mes | Línea de tiempo empieza en el borde izquierdo del botón "Feriados y académico" y termina en el borde derecho del contenido (`alinSw`); solo se aplica si hay lugar (si no, queda a la derecha como antes). Las pestañas laterales de arriba a la derecha (Mejoras, Minutas, Calendario) van así en pantallas anchas: Minutas y Mejoras pegadas al borde y **Calendario a su izquierda, separada** por un espacio (`alinearPestanas`).
+
+## Botones por responsable
+- A la derecha de la lista hay un botón por persona: **Agus, Fla, Vico, Vicky, Gabi** (constante `RESPONSABLES` en `index.html`). En pantallas de menos de 1440 px van en fila debajo del buscador.
+- Al tocar uno se muestran todas las obras donde esa persona figura en **Responsable**, de todos los campus; tocarlo de nuevo (o la ✕ del cartel "Obras de") vuelve a Inicio (`state.quien`). No queda guardado al recargar.
+- El nombre se busca como palabra suelta (`estaEtiquetado`): una obra de "Gabi y Vico" aparece en las dos personas.
