@@ -141,3 +141,7 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - La lista tiene una columna **Fecha objetivo** editable en cada obra. Es **el mismo campo `limite`** que la "fecha límite" del panel de seguimiento (no hay dato nuevo): sirve para el semáforo, el Calendario y la línea roja.
 - Si la fecha pasó y la obra no terminó, se ve en rojo (`vencida`).
 - En Planificación, además de la línea, aparece la etiqueta "Objetivo d/m" en el carril de abajo (previsto), clase `g-obj`.
+
+## Aviso "En espera"
+- Igual que el de demora, pero para cuando **la pelota está del otro lado**: botón "Marcar en espera" en el detalle, borde naranja punteado y reloj de arena (campo `espera`; `fix()` lo conserva). No es la etapa "En stand by".
+- Pueden estar los dos a la vez: se ven los dos íconos y el borde queda rojo.
