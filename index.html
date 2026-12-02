@@ -333,6 +333,7 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 .c-est.dem{position:relative}
 .c-est.dem select{border:2px solid #c0291b}
 .reloj{position:absolute;right:-8px;top:-8px;z-index:1;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#c0291b;border:1.5px solid #c0291b;pointer-events:none}
+#main.plan .c-est .reloj{right:60px;top:calc(50% - 21px)}
 .cm-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;white-space:normal}
 .nform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:760px}
 .nform select{flex:0 0 92px}
@@ -419,6 +420,19 @@ main{padding-block:10px 60px;display:grid;gap:18px}
   .c-resp{grid-column:2/4}
   .detail{padding-left:13px}
 }
+/* Columna Fecha objetivo (es el mismo dato que la fecha límite) */
+@media (min-width:761px){.hdr,.row{grid-template-columns:minmax(0,1fr) 86px 190px 126px 164px 140px 26px}}
+.c-fecha{min-width:0}
+.c-fecha input{width:100%;box-sizing:border-box;font:600 11.5px var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.c-fecha.sin input{color:var(--muted);font-weight:400}
+.c-fecha.past input{color:var(--martin);background:var(--martin-soft);border-color:var(--martin)}
+.lbl-f{display:none}
+#main.plan .c-fecha,#main.plan .h-fe{display:none}
+.g-obj{position:absolute;top:21px;height:15px;z-index:2;font:700 9.5px/15px var(--f-body);white-space:nowrap;padding:0 5px;border-radius:4px;background:var(--accent);color:var(--surface);transform:translateX(-100%)}
+.g-obj.der{transform:none}
+.g-obj.past{background:var(--martin)}
+@media (min-width:761px) and (max-width:1150px){.hdr,.row{grid-template-columns:minmax(200px,1fr) 70px minmax(0,1.2fr) 118px minmax(0,1fr) minmax(0,1fr) 26px;gap:6px}}
+@media (max-width:760px){.row .c-fecha{grid-column:1/-1;display:flex;align-items:center;gap:8px}.lbl-f{display:inline;font-size:11px;color:var(--muted)}.row .c-fecha input{width:auto}}
 /* ---- Seguimiento de etapas ---- */
 .tk{flex:none;font:700 10.5px/1.3 var(--f-body);font-variant-numeric:tabular-nums;border-radius:999px;padding:2px 8px;border:1px solid transparent;white-space:nowrap;cursor:default}
 .tk.ok,.tkc.ok{background:var(--obra-soft);color:var(--obra)}
@@ -1150,6 +1164,8 @@ function barsHtml(a){
   });
   if(a.estado==="Programada"&&a.prog){const gx=dIdx(a.prog,false); if(gx<NDAYS) out+=`<i class="g-flag" style="left:${gx*CW}px;background:${eVar("Programada")}" title="${esc("Programada para el "+fmtYmd(a.prog))}"></i>`;}
   if(a.limite&&a.estado!=="Terminada"){const lx=dIdx(a.limite,true); if(diasEntre(PLAN_START_S,a.limite)>=0&&lx<NDAYS) out+=`<i class="g-lim" style="left:${lx*CW+CW-2}px" title="${esc("Fecha límite: "+fmtYmd(a.limite)+"/"+pYmd(a.limite).getFullYear())}"></i>`;}
+  // y en el carril de abajo (previsto), la etiqueta de la fecha objetivo
+  if(a.limite&&a.estado!=="Terminada"&&diasEntre(PLAN_START_S,a.limite)>=0){const lx=dIdx(a.limite,true); if(lx<NDAYS){const x=lx*CW+CW-2, f=pYmd(a.limite); out+=`<span class="g-obj${x<90?" der":""}${vencida(a)?" past":""}" style="left:${x}px" title="${esc("Fecha objetivo: "+fmtYmd(a.limite)+"/"+f.getFullYear())}">Objetivo ${f.getDate()}/${f.getMonth()+1}</span>`;}}
   return out;
 }function legendHtml(){
   const et=["Pendiente","Proyecto / Planificación","Presupuestación / Adjudicación","Ejecución","Post-Venta","Terminada","En stand by"];
@@ -1196,6 +1212,10 @@ function entrada(obra,k,cabeza,texto){
 // Aviso manual de demora: la obra sigue en su etapa, con borde rojo y reloj. No aplica a las que están fuera del conteo
 const puedeDemora=a=>!!a.estado&&!FUERA.includes(a.estado);
 const RELOJ=`<span class="reloj" role="img" aria-label="Demorada" title="Demorada"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>`;
+const vencida=a=>!!a.limite&&a.estado!=="Terminada"&&diasEntre(a.limite,hoyS())>0;
+function celdaFecha(o,a){
+  return `<div class="c-fecha ${vencida(a)?"past":a.limite?"":"sin"}"><span class="lbl-f">Fecha objetivo</span><input type="date" id="fo-${o.id}" data-id="${o.id}" data-lim value="${esc(a.limite)}" aria-label="Fecha objetivo de ${esc(nom(o))}" title="${vencida(a)?"La fecha objetivo ya pasó":"Fecha objetivo"}" ${canWrite?"":"disabled"}></div>`;
+}
 function row(o,showSede){
   const a=asg(o);
   const done=a.responsable&&a.lleva&&a.envergadura;
@@ -1221,6 +1241,7 @@ function row(o,showSede){
       </div>
       <div class="c-pr">${sel("pr","prioridad",PR,a.prioridad,"—","Prioridad")}</div>
       <div class="c-est${a.demorada&&puedeDemora(a)?" dem":""}">${a.demorada&&puedeDemora(a)?RELOJ:""}${sel("es","estado",ESTADOS,a.estado,"Estado / Etapa","Estado")}${planOpen?`<span class="lanes" aria-hidden="true"><b>Real</b><b>Previsto</b></span>`:""}</div>
+      ${celdaFecha(o,a)}
       <div class="c-lleva"><input id="l-${o.id}" list="lleva-list" data-id="${o.id}" data-f="lleva" value="${esc(a.lleva)}" placeholder="Oficina Técnica o estudio" aria-label="Quién lleva ${esc(nom(o))}" ${canWrite?"":"disabled"}></div>
       <div class="c-resp"><input id="r-${o.id}" list="people" data-id="${o.id}" data-f="responsable" value="${esc(a.responsable)}" placeholder="Responsable" aria-label="Responsable de ${esc(nom(o))}" ${canWrite?"":"disabled"}></div>
       <span class="c-chev"><button class="chev" type="button" data-toggle="${o.id}" aria-expanded="${isOpen}" aria-label="Ver comentarios">▸</button></span>
@@ -1239,7 +1260,7 @@ function row(o,showSede){
   </div>`;
 }
 
-const hdr=()=>`<div class="hdr"><span class="h-obra">Obra <button type="button" class="plan-t" aria-pressed="${planOpen}">${planOpen?"◂ Cerrar planificación":"Planificación ▸"}</button></span><span class="h-pr">Prioridad</span><span>Estado / Etapa</span><span class="h-ll">Quién lo lleva</span><span class="h-rs">Responsable</span><span class="h-ch"></span>${planOpen?`<span class="h-g">${PLAN_HDR}</span>`:""}</div>`;
+const hdr=()=>`<div class="hdr"><span class="h-obra">Obra <button type="button" class="plan-t" aria-pressed="${planOpen}">${planOpen?"◂ Cerrar planificación":"Planificación ▸"}</button></span><span class="h-pr">Prioridad</span><span>Estado / Etapa</span><span class="h-fe">Fecha objetivo</span><span class="h-ll">Quién lo lleva</span><span class="h-rs">Responsable</span><span class="h-ch"></span>${planOpen?`<span class="h-g">${PLAN_HDR}</span>`:""}</div>`;
 const isFuera=o=>FUERA.includes(asg(o).estado);
 // Orden manual de las obras dentro de cada sede: cada obra puede tener un número "orden"; si no lo tiene, vale su posición original x 1000
 const ordOf=o=>{const v=asg(o).orden; return typeof v==="number"?v:OBRAS.indexOf(o)*1000;};
@@ -1499,7 +1520,7 @@ document.addEventListener("change",e=>{
   if(i.matches("[data-prog]")){setProg(i.dataset.id,i.value); return;}
   if(i.matches("[data-hk]")){ if(i.dataset.hf==="e") histSetStage(i.dataset.id,+i.dataset.hk,i.value); else setHistFecha(i.dataset.id,+i.dataset.hk,i.dataset.hf,i.value); return;}
   if(i.matches("[data-te]")){teoSet(i.dataset.id,+i.dataset.te,i.dataset.tf,i.value); return;}
-  if(i.matches("[data-lim]")){setLimite(i.dataset.id,i.value); return;}
+  if(i.matches("[data-lim]")){if(i.value&&i.value<"2000") return; setLimite(i.dataset.id,i.value); return;}
   if(i.matches("[data-inicioplan]")){inicioPlan[i.dataset.inicioplan]=i.value; setTimeout(refreshFromStore,0); return;}
   if(i.matches("[data-pz]")){const m={...DEFPREV}, n=parseInt(i.value,10); if(n>0&&n<=3650) m[i.dataset.pz]=n; else delete m[i.dataset.pz]; setDefaults(m); return;}
   if(i.matches(".row select")){const v=i.value; i.dataset.v=v; i.classList.toggle("empty",!v); if(i.dataset.f==="estado") cambiarEtapa(i.dataset.id,v); else save(i.dataset.id,{[i.dataset.f]:v}); if(i.dataset.f==="estado"){renderAll();} return;}

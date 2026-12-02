@@ -136,3 +136,8 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 ## Aviso manual de demora
 - En el detalle de una obra (▸), el botón **"Marcar como demorada"** pone un borde rojo y un reloj en la casilla de Etapa, sin cambiar la etapa (campo `demorada` en `asignaciones/<id>`; `fix()` lo conserva). Se saca con "Quitar aviso de demora".
 - No se muestra en obras sin etapa ni en las que están fuera del conteo. Es independiente del semáforo automático por fechas y no cambia los números de "demoradas" de los bloques de campus.
+
+## Columna "Fecha objetivo"
+- La lista tiene una columna **Fecha objetivo** editable en cada obra. Es **el mismo campo `limite`** que la "fecha límite" del panel de seguimiento (no hay dato nuevo): sirve para el semáforo, el Calendario y la línea roja.
+- Si la fecha pasó y la obra no terminó, se ve en rojo (`vencida`).
+- En Planificación, además de la línea, aparece la etiqueta "Objetivo d/m" en el carril de abajo (previsto), clase `g-obj`.
