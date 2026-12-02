@@ -126,3 +126,4 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - A la derecha de la lista hay un botón por persona: **Agus, Fla, Vico, Vicky, Gabi** (constante `RESPONSABLES` en `index.html`). En pantallas anchas ocupan el mismo ancho que las pestañas laterales (lo calcula `alinearPestanas`). En pantallas de menos de 1440 px van en fila debajo del buscador.
 - Al tocar uno se muestran todas las obras donde esa persona figura en **Responsable**, de todos los campus; tocarlo de nuevo (o la ✕ del cartel "Obras de") vuelve a Inicio (`state.quien`). No queda guardado al recargar.
 - El nombre se busca como palabra suelta (`estaEtiquetado`): una obra de "Gabi y Vico" aparece en las dos personas.
+- El desplegable "Responsable: todos" quedó oculto (el usuario pidió sacarlo porque ya están los botones).

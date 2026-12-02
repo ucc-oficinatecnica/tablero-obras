@@ -626,7 +626,7 @@ button.tk:hover{box-shadow:0 0 0 2px var(--accent-soft),0 0 0 3px var(--accent)}
   <div class="wrap tb">
     <div class="filters">
       <input type="search" id="q" placeholder="Buscar obra o comentario…" aria-label="Buscar">
-      <select id="fResp" aria-label="Responsable"></select>
+      <select hidden id="fResp" aria-label="Responsable"></select>
       <select hidden id="fLleva" aria-label="Quién lo lleva">
         <option value="">Quién lo lleva: todos</option>
         <option>Oficina Técnica</option><option value="__estudio">Estudios externos</option><option value="__none">Sin definir</option>
@@ -937,7 +937,7 @@ const fmtDate=t=>{try{return new Date(t).toLocaleDateString("es-AR",{day:"numeri
 const state={todas:false,sede:"",q:"",resp:"",quien:"",lleva:"",env:"",sh:"",est:"",pr:"",plazo:"",sortPr:false,orden:"",quick:""};
 try{const s=JSON.parse(localStorage.getItem("obras-filtros")||"null"); if(s) Object.assign(state,s,{quick:""});}catch(e){}
 // Sacados de la barra de arriba: no dejar activos filtros u orden que ya no se pueden apagar
-state.plazo=""; state.sortPr=false; state.quien="";
+state.plazo=""; state.sortPr=false; state.quien=""; state.resp="";
 // Siempre se arranca en el inicio con los cuatro campus; después se elige uno
 state.sede=""; state.todas=false;
 function saveFilters(){try{localStorage.setItem("obras-filtros",JSON.stringify(state))}catch(e){}}
