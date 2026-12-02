@@ -214,7 +214,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tab{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 12px;font:600 12px var(--f-body);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .tab em{font-style:normal;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
 .tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
-.cp-h{margin:4px 0 12px;font:700 16px var(--f-display);color:var(--accent)}
 .cps{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cp{display:flex;flex-direction:column;gap:10px;text-align:left;min-height:190px;padding:16px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:14px;cursor:pointer;font:inherit;transition:border-color .15s,box-shadow .15s}
 .cp:hover,.cp:focus-visible{border-color:var(--accent);box-shadow:0 6px 20px rgba(0,30,70,.12)}
@@ -1259,7 +1258,7 @@ function homeHtml(){
     const sem=(k,c,l)=>`<div class="sm ${c}"><b>${k}</b><small>${l}</small></div>`;
     return `<button type="button" class="cp" style="background:${CAMP_COL[s]||"#0b5394"}" data-camp="${esc(s)}"><span class="cp-n">${esc(SEDE_LABEL[s])}</span><span class="cp-big">${act.length}<small>${act.length===1?"obra en curso":"obras en curso"}</small></span><span class="cp-sem">${sem(ok.length,"ok","en término")}${sem(near.length,"nr","por vencer")}${sem(late.length,"lt","demoradas")}</span><span class="cp-top">${top}</span><span class="cp-tags">${tags}</span><span class="cp-go">Entrar →</span></button>`;
   };
-  return `<h2 class="cp-h">Elegí un campus</h2><div class="cps">${SEDES.map(card).join("")}</div>`;
+  return `<div class="cps">${SEDES.map(card).join("")}</div>`;
 }
 function renderList(){
   const main=document.getElementById("main");
