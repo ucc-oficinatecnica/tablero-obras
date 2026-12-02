@@ -1322,16 +1322,15 @@ function plazoBloque(o){
 function homeHtml(){
   const live=LIVE();
   const card=s=>{
-    const all=live.filter(o=>o.sede===s), act=all.filter(o=>!isFuera(o)), fu=all.length-act.length;
+    const act=live.filter(o=>o.sede===s&&!isFuera(o));
     const nd=act.filter(o=>asg(o).destacada).length, ng=act.filter(o=>asg(o).gestionar&&!asg(o).destacada).length;
     const pz=act.map(o=>({o,p:plazoBloque(o)}));
     const ok=pz.filter(x=>x.p.k==="ok"), near=pz.filter(x=>x.p.k==="near"), late=pz.filter(x=>x.p.k==="late");
-    const otras=act.length-ok.length-near.length-late.length-act.filter(o=>asg(o).estado==="Terminada").length;
     let top="Todo en orden";
     if(late.length){const w=late.slice().sort((a,b)=>(a.p.rest||0)-(b.p.rest||0))[0]; top=`<b>Más demorada:</b> ${esc(nom(w.o))}${w.p.rest<0?` (${-w.p.rest} ${-w.p.rest===1?"día":"días"})`:""}`;}
     else if(near.length){const w=near.slice().sort((a,b)=>(a.p.rest||0)-(b.p.rest||0))[0]; top=`<b>Próximo vencimiento:</b> ${esc(nom(w.o))} (${w.p.rest<=0?"hoy":"en "+w.p.rest+" "+(w.p.rest===1?"día":"días")})`;}
     else if(!ok.length) top="Sin plazos cargados todavía";
-    const tags=[nd?`<span class="cp-t dst">★ ${nd}</span>`:"",ng?`<span class="cp-t gst">◆ ${ng}</span>`:"",otras>0?`<span class="cp-t">${otras} sin plazo</span>`:"",fu?`<span class="cp-t">+ ${fu} fuera del conteo</span>`:""].join("");
+    const tags=[nd?`<span class="cp-t dst">★ ${nd}</span>`:"",ng?`<span class="cp-t gst">◆ ${ng}</span>`:""].join("");
     const sem=(k,c,l)=>`<div class="sm ${c}"><b>${k}</b><small>${l}</small></div>`;
     return `<button type="button" class="cp" style="background:${CAMP_COL[s]||"#0b5394"}" data-camp="${esc(s)}"><span class="cp-n">${esc(SEDE_LABEL[s])}</span><span class="cp-big">${act.length}<small>${act.length===1?"obra en curso":"obras en curso"}</small></span><span class="cp-sem">${sem(ok.length,"ok","en término")}${sem(near.length,"nr","por vencer")}${sem(late.length,"lt","demoradas")}</span><span class="cp-top">${top}</span><span class="cp-tags">${tags}</span><span class="cp-go">Entrar →</span></button>`;
   };
