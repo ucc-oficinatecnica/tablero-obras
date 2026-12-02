@@ -150,3 +150,6 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - Botón **"Revisión: apagada / prendida"** junto a "Limpiar filtros" (se recuerda en cada pantalla, `obras-revision`). Prendido: cada obra en curso tiene una casilla; las tildadas salen de la lista principal y van a **"✓ Revisadas"** al final. Apagado: la lista se ve como siempre.
 - El tilde es compartido por el equipo (campo `revisada`; `fix()` lo conserva). **"Empezar de nuevo"** saca todos los tildes, preguntando antes. No cambia la etapa ni el conteo.
 - En Inicio los bloques de campus siguen igual, con un aviso para entrar a un campus o elegir responsable.
+
+## Semáforo de los bloques de campus
+- `plazoBloque` en `index.html`: si la obra tiene **Fecha objetivo** (`limite`) manda esa fecha: pasada = demorada; faltan 7 días o menos (`AVISO_DIAS`) = por vencer; si no, en término. Sin fecha objetivo se usa el plazo de la etapa (`plazo`). Las marcas manuales de demora y "En espera" no suman.

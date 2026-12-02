@@ -1312,12 +1312,19 @@ function sortItems(items){
   return items.map((o,i)=>[o,i]).sort((x,y)=>od.rk(asg(x[0]))-od.rk(asg(y[0]))||x[1]-y[1]).map(x=>x[0]);
 }
 const CAMP_COL={"CAMPUS":"#0b5394","CAMPUS URBANO":"#1f7a5a","CENTRO":"#8a5a14","RÍO CUARTO":"#6a3d8f"};
+// Semáforo de los bloques de campus: si la obra tiene Fecha objetivo manda esa fecha; si no, el plazo de la etapa
+const AVISO_DIAS=7;
+function plazoBloque(o){
+  const a=asg(o); if(!a.limite||a.estado==="Terminada") return plazo(o);
+  const rest=diasEntre(hoyS(),a.limite);
+  return {k:rest<0?"late":rest<=AVISO_DIAS?"near":"ok",rest};
+}
 function homeHtml(){
   const live=LIVE();
   const card=s=>{
     const all=live.filter(o=>o.sede===s), act=all.filter(o=>!isFuera(o)), fu=all.length-act.length;
     const nd=act.filter(o=>asg(o).destacada).length, ng=act.filter(o=>asg(o).gestionar&&!asg(o).destacada).length;
-    const pz=act.map(o=>({o,p:plazo(o)}));
+    const pz=act.map(o=>({o,p:plazoBloque(o)}));
     const ok=pz.filter(x=>x.p.k==="ok"), near=pz.filter(x=>x.p.k==="near"), late=pz.filter(x=>x.p.k==="late");
     const otras=act.length-ok.length-near.length-late.length-act.filter(o=>asg(o).estado==="Terminada").length;
     let top="Todo en orden";
