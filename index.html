@@ -2132,7 +2132,16 @@ window.alinearPestanas=function(){
     todas.forEach((t,i)=>{ t.style.right="0"; t.style.borderRadius="10px 0 0 10px"; t.style.borderLeft=""; t.style.top=y+"px";
       if(i===0){t.style.height=h+"px"; y+=h+8;} else {t.style.height=""; if(!t.hidden){t.dataset.h=t.offsetHeight;} y+=(+t.dataset.h||113)+8;} });
   }
+  // Los botones por responsable ocupan el mismo ancho que las pestañas: del borde izquierdo de Calendario hasta el borde derecho
+  const q=document.getElementById("quien");
+  if(q){
+    if(innerWidth>=1440){
+      const ancho=document.documentElement.clientWidth, izq=Math.min(ancho-110,...(vis.length?vis.map(t=>t.getBoundingClientRect().left):[ancho-120]));
+      q.style.left=(izq-q.parentElement.getBoundingClientRect().left)+"px"; q.style.width=(ancho-izq)+"px"; q.style.marginLeft="0";
+    } else q.style.left=q.style.width=q.style.marginLeft="";
+  }
 };
+addEventListener("resize",()=>window.alinearPestanas()); addEventListener("load",()=>window.alinearPestanas());
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>window.alinearPestanas());
 </script>
 <style>

@@ -123,6 +123,6 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - **Alineación del encabezado:** el selector Mes | Línea de tiempo empieza en el borde izquierdo del botón "Feriados y académico" y termina en el borde derecho del contenido (`alinSw`); solo se aplica si hay lugar (si no, queda a la derecha como antes). Las pestañas laterales de arriba a la derecha (Mejoras, Minutas, Calendario) van así en pantallas anchas: Minutas y Mejoras pegadas al borde y **Calendario a su izquierda, separada** por un espacio (`alinearPestanas`).
 
 ## Botones por responsable
-- A la derecha de la lista hay un botón por persona: **Agus, Fla, Vico, Vicky, Gabi** (constante `RESPONSABLES` en `index.html`). En pantallas de menos de 1440 px van en fila debajo del buscador.
+- A la derecha de la lista hay un botón por persona: **Agus, Fla, Vico, Vicky, Gabi** (constante `RESPONSABLES` en `index.html`). En pantallas anchas ocupan el mismo ancho que las pestañas laterales (lo calcula `alinearPestanas`). En pantallas de menos de 1440 px van en fila debajo del buscador.
 - Al tocar uno se muestran todas las obras donde esa persona figura en **Responsable**, de todos los campus; tocarlo de nuevo (o la ✕ del cartel "Obras de") vuelve a Inicio (`state.quien`). No queda guardado al recargar.
 - El nombre se busca como palabra suelta (`estaEtiquetado`): una obra de "Gabi y Vico" aparece en las dos personas.
