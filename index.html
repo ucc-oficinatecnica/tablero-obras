@@ -330,6 +330,9 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 .cm.nota .dt{color:var(--muted);font-size:11px}
 .ndel{font:600 10.5px var(--f-body);color:var(--muted);background:none;border:0;padding:0 4px;cursor:pointer;text-decoration:underline}
 .cm-ta{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:12px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical}
+.c-est.dem{position:relative}
+.c-est.dem select{border:2px solid #c0291b}
+.reloj{position:absolute;right:-8px;top:-8px;z-index:1;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#c0291b;border:1.5px solid #c0291b;pointer-events:none}
 .cm-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;white-space:normal}
 .nform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:760px}
 .nform select{flex:0 0 92px}
@@ -712,7 +715,7 @@ const BASE = [
 ["rc-divisorios-sum","RÍO CUARTO","Divisorios SUM","",""],
 ["rc-totem","RÍO CUARTO","Tótem de señalización","",""]
 ].map(([id,sede,nombre,martin,ot,def])=>({id,sede,nombre,martin,ot,def:Object.assign({responsable:"",lleva:"",envergadura:"",sehace:"",estado:"",prioridad:"",nombre:"",borrada:false,plan:[],prog:"",limite:"",teo:[],hist:[],prev:{}},def||{})}));
-const DEF0={responsable:"",lleva:"",envergadura:"",sehace:"",estado:"",prioridad:"",nombre:"",borrada:false,orden:null,plan:[],prog:"",limite:"",teo:[],hist:[],prev:{}};
+const DEF0={responsable:"",lleva:"",envergadura:"",sehace:"",estado:"",prioridad:"",nombre:"",borrada:false,orden:null,plan:[],prog:"",limite:"",teo:[],hist:[],prev:{},demorada:false};
 let EXTRA=[];
 let OBRAS=BASE.slice();
 function setExtra(list){EXTRA=list; OBRAS=BASE.concat(EXTRA);}
@@ -720,7 +723,7 @@ function setExtra(list){EXTRA=list; OBRAS=BASE.concat(EXTRA);}
 const SEDES=["CAMPUS","CAMPUS URBANO","CENTRO","RÍO CUARTO"];
 const SEDE_LABEL={"CAMPUS":"Campus Universitario","CAMPUS URBANO":"Campus Urbano","CENTRO":"Campus Centro","RÍO CUARTO":"Campus Río Cuarto"};
 const OT="Oficina Técnica";
-function fix(x){let l=x.lleva||""; if(l==="Estudio externo"||l==="Mixto") l=x.estudio||""; return {responsable:x.responsable||"",lleva:l,envergadura:x.envergadura||"",sehace:x.sehace||"",estado:x.estado||"",prioridad:x.prioridad||"",nombre:typeof x.nombre==="string"?x.nombre:"",borrada:x.borrada===true,destacada:x.destacada===true,gestionar:x.gestionar===true,orden:(typeof x.orden==="number"&&isFinite(x.orden))?x.orden:null,plan:Array.isArray(x.plan)?x.plan.filter(n=>Number.isInteger(n)&&n>=0&&n<NDAYS):[],prog:(typeof x.prog==="string"&&pYmd(x.prog))?x.prog:"",limite:(typeof x.limite==="string"&&pYmd(x.limite))?x.limite:"",teo:Array.isArray(x.teo)?x.teo.filter(t=>t&&typeof t.e==="string"&&pYmd(t.i)&&pYmd(t.f)&&diasEntre(t.i,t.f)>=0).map(t=>({e:t.e,i:t.i,f:t.f})):[],hist:Array.isArray(x.hist)?x.hist.filter(h=>h&&typeof h.e==="string"&&pYmd(h.i)&&(!h.f||pYmd(h.f))).map(h=>({e:h.e,i:h.i,f:h.f||null})):[],prev:(x.prev&&typeof x.prev==="object")?Object.fromEntries(Object.entries(x.prev).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<=3650)):{}};}
+function fix(x){let l=x.lleva||""; if(l==="Estudio externo"||l==="Mixto") l=x.estudio||""; return {responsable:x.responsable||"",lleva:l,envergadura:x.envergadura||"",sehace:x.sehace||"",estado:x.estado||"",prioridad:x.prioridad||"",nombre:typeof x.nombre==="string"?x.nombre:"",borrada:x.borrada===true,destacada:x.destacada===true,demorada:x.demorada===true,gestionar:x.gestionar===true,orden:(typeof x.orden==="number"&&isFinite(x.orden))?x.orden:null,plan:Array.isArray(x.plan)?x.plan.filter(n=>Number.isInteger(n)&&n>=0&&n<NDAYS):[],prog:(typeof x.prog==="string"&&pYmd(x.prog))?x.prog:"",limite:(typeof x.limite==="string"&&pYmd(x.limite))?x.limite:"",teo:Array.isArray(x.teo)?x.teo.filter(t=>t&&typeof t.e==="string"&&pYmd(t.i)&&pYmd(t.f)&&diasEntre(t.i,t.f)>=0).map(t=>({e:t.e,i:t.i,f:t.f})):[],hist:Array.isArray(x.hist)?x.hist.filter(h=>h&&typeof h.e==="string"&&pYmd(h.i)&&(!h.f||pYmd(h.f))).map(h=>({e:h.e,i:h.i,f:h.f||null})):[],prev:(x.prev&&typeof x.prev==="object")?Object.fromEntries(Object.entries(x.prev).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<=3650)):{}};}
 const PLAN_START=new Date(2026,9,5), NWEEKS=43, NDAYS=NWEEKS*5, CW=12, PW=NDAYS*CW;
 const MESES=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
 const MHUE={9:"#4a90c8",10:"#5aa6a0",11:"#8a9bb0",0:"#d9772f",1:"#e08a5a",2:"#c9a227",3:"#7bb36a",4:"#b07ac0",5:"#5f8fd6",6:"#d46a8a"};
@@ -1190,6 +1193,9 @@ function entrada(obra,k,cabeza,texto){
   return `<div class="ent">${cabeza}${puede?` ${btn("edit","Editar")}${btn("ask","Borrar")}`:""}<br>${esc(t)}</div>`;
 }
 
+// Aviso manual de demora: la obra sigue en su etapa, con borde rojo y reloj. No aplica a las que están fuera del conteo
+const puedeDemora=a=>!!a.estado&&!FUERA.includes(a.estado);
+const RELOJ=`<span class="reloj" role="img" aria-label="Demorada" title="Demorada"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>`;
 function row(o,showSede){
   const a=asg(o);
   const done=a.responsable&&a.lleva&&a.envergadura;
@@ -1214,7 +1220,7 @@ function row(o,showSede){
         <div class="nm"><button class="ed" type="button" data-ed="${o.id}" data-v="${a.envergadura}" title="Envergadura: ${a.envergadura||"sin definir"} (tocá para cambiar)" aria-label="Envergadura de ${esc(nom(o))}: ${a.envergadura||"sin definir"}" ${canWrite?"":"disabled"}>${a.envergadura?a.envergadura[0]:""}</button><button class="st${a.destacada?" on":""}" type="button" data-star="${o.id}" aria-pressed="${!!a.destacada}" title="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}" aria-label="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.destacada?"★":"☆"}</button><button class="rx${a.gestionar?" on":""}" type="button" data-rayo="${o.id}" aria-pressed="${!!a.gestionar}" title="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}" aria-label="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.gestionar?"◆":"◇"}</button><input class="nmin" id="nm-${o.id}" data-id="${o.id}" data-f="nombre" value="${esc(nom(o))}" aria-label="Nombre de la obra" title="Tocá para editar el nombre" ${canWrite?"":"readonly"}>${showSede&&!state.sede?`<span class="sd">${SEDE_LABEL[o.sede]}</span>`:""}${planOpen?`<button class="chev sgt" type="button" data-sgtoggle="${o.id}" aria-expanded="${sgOpen}" title="Ver seguimiento de etapas" aria-label="Seguimiento de etapas de ${esc(nom(o))}">▸</button>`:""}</div>
       </div>
       <div class="c-pr">${sel("pr","prioridad",PR,a.prioridad,"—","Prioridad")}</div>
-      <div class="c-est">${sel("es","estado",ESTADOS,a.estado,"Estado / Etapa","Estado")}${planOpen?`<span class="lanes" aria-hidden="true"><b>Real</b><b>Previsto</b></span>`:""}</div>
+      <div class="c-est${a.demorada&&puedeDemora(a)?" dem":""}">${a.demorada&&puedeDemora(a)?RELOJ:""}${sel("es","estado",ESTADOS,a.estado,"Estado / Etapa","Estado")}${planOpen?`<span class="lanes" aria-hidden="true"><b>Real</b><b>Previsto</b></span>`:""}</div>
       <div class="c-lleva"><input id="l-${o.id}" list="lleva-list" data-id="${o.id}" data-f="lleva" value="${esc(a.lleva)}" placeholder="Oficina Técnica o estudio" aria-label="Quién lleva ${esc(nom(o))}" ${canWrite?"":"disabled"}></div>
       <div class="c-resp"><input id="r-${o.id}" list="people" data-id="${o.id}" data-f="responsable" value="${esc(a.responsable)}" placeholder="Responsable" aria-label="Responsable de ${esc(nom(o))}" ${canWrite?"":"disabled"}></div>
       <span class="c-chev"><button class="chev" type="button" data-toggle="${o.id}" aria-expanded="${isOpen}" aria-label="Ver comentarios">▸</button></span>
@@ -1228,7 +1234,7 @@ function row(o,showSede){
       <div class="saved" id="s-${o.id}"></div>
       ${canWrite?(editing===o.id?`<form class="acts renf" data-ren="${o.id}"><input id="rn-${o.id}" data-id="${o.id}" class="rnin" value="${esc(nom(o))}" aria-label="Nuevo nombre"><button type="submit" class="act pri">Guardar nombre</button><button type="button" class="act" data-cancel>Cancelar</button></form>`
         :confirmDel===o.id?`<div class="acts"><span class="warn-t">¿Borrar esta obra de la lista?</span><button type="button" class="act danger" data-dodel="${o.id}">Sí, borrar</button><button type="button" class="act" data-cancel>Cancelar</button></div>`
-        :`<div class="acts"><button type="button" class="act" data-askdel="${o.id}">Borrar obra</button></div>`):""}
+        :`<div class="acts">${puedeDemora(a)?`<button type="button" class="act" data-demora="${o.id}" aria-pressed="${a.demorada}">${a.demorada?"Quitar aviso de demora":"Marcar como demorada"}</button>`:""}<button type="button" class="act" data-askdel="${o.id}">Borrar obra</button></div>`):""}
     </div>
   </div>`;
 }
@@ -1399,6 +1405,8 @@ document.addEventListener("click",e=>{
   if(ord){state.orden=state.orden===ord.dataset.ord?"":ord.dataset.ord; saveFilters(); renderStats(); renderList(); return;}
   const rayo=e.target.closest(".rx[data-rayo]");
   if(rayo){const id=rayo.dataset.rayo, o=OBRAS.find(x=>x.id===id); if(o&&canWrite){const on=!asg(o).gestionar; save(id,on?{gestionar:true,destacada:false}:{gestionar:false}); renderList();} return;}
+  const dm=e.target.closest("[data-demora]");
+  if(dm){const id=dm.dataset.demora, o=OBRAS.find(x=>x.id===id); if(o&&canWrite){save(id,{demorada:!asg(o).demorada}); renderList();} return;}
   const star=e.target.closest(".st[data-star]");
   if(star){const id=star.dataset.star, o=OBRAS.find(x=>x.id===id); if(o&&canWrite){const on=!asg(o).destacada; save(id,on?{destacada:true,gestionar:false}:{destacada:false}); renderList();} return;}
   const ed=e.target.closest(".ed");

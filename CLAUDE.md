@@ -132,3 +132,7 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - Cada comentario (los fijos del 14/10 y 15/10, los de Martín, OT y las notas) tiene **Editar** y **Borrar**, y lo puede usar **cualquiera del equipo** (el usuario lo pidió). Borrar pregunta antes.
 - No se toca el original: el cambio se guarda en `asignaciones/coms-<id de obra>`, campo `c`, como `{clave: {t: texto}}` o `{clave: {x: true}}` (clave = id del comentario, o `base-martin` / `base-ot`). Así no hizo falta cambiar `firestore.rules` y se puede recuperar lo borrado sacando esa entrada.
 - La búsqueda todavía mira el texto original de los comentarios fijos.
+
+## Aviso manual de demora
+- En el detalle de una obra (▸), el botón **"Marcar como demorada"** pone un borde rojo y un reloj en la casilla de Etapa, sin cambiar la etapa (campo `demorada` en `asignaciones/<id>`; `fix()` lo conserva). Se saca con "Quitar aviso de demora".
+- No se muestra en obras sin etapa ni en las que están fuera del conteo. Es independiente del semáforo automático por fechas y no cambia los números de "demoradas" de los bloques de campus.
