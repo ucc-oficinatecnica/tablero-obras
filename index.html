@@ -973,7 +973,6 @@ function renderQuien(){
 const ordBtn=(k,t)=>`<button type="button" class="ord" data-ord="${k}" aria-pressed="${state.orden===k}" title="${state.orden===k?"Volver al orden de antes":"Ordenar la lista por "+t.toLowerCase()}">${t}</button>`;
 function renderStats(){
   const live=LIVE(), act=live.filter(o=>!isFuera(o)).map(asg), n=act.length||1, nDest=act.filter(a=>a.destacada).length, nGes=act.filter(a=>a.gestionar&&!a.destacada).length;
-  const nF=e=>live.filter(o=>asg(o).estado===e).length, fuera=[[nF("Suspendida"),"suspendida","suspendidas"],[nF("En stand by"),"stand by","stand by"],[nF("Mantenimiento"),"mantenimiento","mantenimiento"],[nF("Terminada"),"terminada","terminadas"]].filter(x=>x[0]);
   const cnt=f=>act.filter(f).length;
   const item=(f,v,label,k,color)=>`<button type="button" class="lg ${k?"":"zero"}" data-sf="${f}" data-sv="${esc(v)}" aria-pressed="${state[f]===v}"><i style="background:${color}"></i><span>${label}</span><b>${k}</b></button>`;
   const bar=segs=>`<div class="sbar" aria-hidden="true">${segs.filter(x=>x[0]).map(([k,c])=>`<i style="flex:${k};background:${c}"></i>`).join("")}</div>`;
@@ -998,7 +997,7 @@ function renderStats(){
   const tl=nOT+nEs+sinLl||1, aOT=nOT/tl*360, aEs=nEs/tl*360;
   const pct=Math.round(nOT/tl*100);
   document.getElementById("stats").innerHTML=`
-    <div class="card c-total"><h3>Obras</h3><div class="big">${act.length}</div><div class="sub">${nDest?`<span class="dsub">★ ${nDest} ${nDest>1?"destacadas":"destacada"}</span>`:""}${nGes?`<span class="gsub">◆ ${nGes} ${nGes>1?"importantes":"importante"}</span>`:""}${fuera.length?fuera.map(([k,a,b])=>`<span>+ ${k} ${k>1?b:a}</span>`).join(""):(nDest||nGes?"":"todas en curso")}</div></div>
+    <div class="card c-total"><h3>Obras</h3><div class="big">${act.length}</div><div class="sub">${nDest?`<span class="dsub">★ ${nDest} ${nDest>1?"destacadas":"destacada"}</span>`:""}${nGes?`<span class="gsub">◆ ${nGes} ${nGes>1?"importantes":"importante"}</span>`:""}${nDest||nGes?"":"en curso"}</div></div>
     <div class="card"><h3>${ordBtn("env","Envergadura")}</h3><div class="bubs">${bubbles}</div>${sinEnv?`<button type="button" class="lg-mini" ${pressed("env","__none")}>${sinEnv} sin definir</button>`:""}</div>
     <div class="card"><h3>${ordBtn("pr","Prioridad")}</h3><div class="cols3">${cols}</div>${sinPr?`<button type="button" class="lg-mini" ${pressed("pr","__none")}>${sinPr} sin definir</button>`:""}</div>
     <div class="card c-etapa"><h3>${ordBtn("est","Etapa")}</h3><div class="hbs">${hbars}</div>${sinEt?`<button type="button" class="lg-mini" ${pressed("est","__none")}>${sinEt} sin etapa</button>`:""}</div>
