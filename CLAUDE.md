@@ -74,7 +74,7 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 
 ## Obras que no cuentan (Suspendida, En stand by, Mantenimiento, Terminada)
 - Las obras con etapa **Suspendida**, **En stand by**, **Mantenimiento** o **Terminada** (constante `FUERA` en `index.html`) **no entran en el contador de obras** ni en los gráficos de arriba, ni en los números de las pestañas de sede. Se sacan de la lista principal para ir limpiándola y se muestran en secciones desplegables (`GRUPOS_FUERA`): "Obras suspendidas", "Obras en stand by", "Obras a mantenimiento" y "Obras terminadas".
-- **Cada sección va por campus**: aparece justo debajo de la lista de su campus y solo con las obras de ese campus (el título dice el campus). No hay una sección mezclada.
+- **Cada sección va por campus**: aparece justo debajo de la lista de su campus y solo con las obras de ese campus (el título dice el campus). No hay una sección mezclada. El orden es: stand by, mantenimiento, suspendidas, terminadas (`GRUPOS_FUERA`), y **siempre aparecen cerradas** (se vuelven a cerrar al cambiar de campus o de responsable).
 - La tarjeta "Obras" muestra el total en curso y, abajo, cuántas hay en cada grupo (ej: "+ 1 suspendida", "+ 3 terminadas").
 - **Mantenimiento** es una etapa más (`ESTADOS`, color `--e10b`/`--e10f`) y, igual que Suspendida, **no cuenta días** ni muestra semáforo. **En stand by** sigue contando solo los días que lleva ahí (`SOLO_DIAS`).
 - Una obra vuelve al conteo cuando se le cambia la etapa a cualquiera que no sea una de las cuatro.

@@ -1227,8 +1227,8 @@ function moverObra(id,refId,after){
   const v=(A&&B)?(ord(A)+ord(B))/2:(A?ord(A)+1000:ord(B)-1000);
   guardar(id,{orden:v});
 }
-const GRUPOS_FUERA=[["Suspendida","Obras suspendidas"],["En stand by","Obras en stand by"],["Mantenimiento","Obras a mantenimiento"],["Terminada","Obras terminadas"]];
-let fueraOpen={};   // qué grupos de obras fuera del conteo están desplegados (por defecto todos)
+const GRUPOS_FUERA=[["En stand by","Obras en stand by"],["Mantenimiento","Obras a mantenimiento"],["Suspendida","Obras suspendidas"],["Terminada","Obras terminadas"]];
+let fueraOpen={}, fueraVista="";   // qué grupos de obras fuera del conteo están desplegados (por defecto ninguno; se vuelven a cerrar al cambiar de vista)
 // Orden elegido al tocar el título de una tarjeta de arriba: dentro de cada sede, primero lo más importante y al final lo "sin definir"
 const ETAPA_ORD=ESTADOS.filter(e=>!FUERA.includes(e));
 const ORD={
@@ -1267,6 +1267,7 @@ function renderList(){
   document.getElementById("count").textContent=`${vis.filter(o=>!isFuera(o)).length} de ${LIVE().filter(o=>!isFuera(o)).length} obras`;
   const noFilter=!state.q&&!state.resp&&!state.quien&&!state.lleva&&!state.env&&!state.est&&!state.pr&&!state.plazo;
   renderQuien();
+  const vista=[state.sede,state.todas,state.quien].join("|"); if(vista!==fueraVista){fueraVista=vista; fueraOpen={};}
   if(!state.sede&&!state.todas&&noFilter){ renderChips(); main.innerHTML=homeHtml(); return; }
   const dest=sortItems(act.filter(o=>asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porNombre));
   let html=state.sede?`<button type="button" class="back" data-home>← Todos los campus</button>`:"";
@@ -1278,7 +1279,7 @@ function renderList(){
     const items=sortItems(act.filter(o=>o.sede===s&&!asg(o).destacada&&!(asg(o).gestionar)).sort(porNombre));
     const grupos=GRUPOS_FUERA.map(([est,titulo])=>{
       const sus=vis.filter(o=>o.sede===s&&asg(o).estado===est); if(!sus.length) return "";
-      const its=sortItems(sus.slice().sort(porNombre)), ab=fueraOpen[s+"|"+est]!==false;
+      const its=sortItems(sus.slice().sort(porNombre)), ab=!!fueraOpen[s+"|"+est];
       return `<section class="sede susp"><h2><button type="button" class="susp-t" data-e="${esc(s+"|"+est)}" aria-expanded="${ab}">${ab?"▾":"▸"} ${titulo}</button> <small>${esc(SEDE_LABEL[s])} · ${sus.length} ${sus.length===1?"obra":"obras"}</small></h2>
       <div class="tbl" ${ab?"":"hidden"}>${hdr()}${its.map(o=>row(o)).join("")}</div></section>`;}).join("");
     if(!items.length&&!grupos&&!noFilter) return "";
@@ -1382,7 +1383,7 @@ document.addEventListener("click",e=>{
   if(ed){const id=ed.dataset.ed, cur=asg(OBRAS.find(x=>x.id===id)).envergadura; const nv=ENV[(ENV.indexOf(cur)+2)%4-1]||"";
     ed.dataset.v=nv; ed.textContent=nv?nv[0]:""; ed.title="Envergadura: "+(nv||"sin definir")+" (tocá para cambiar)"; save(id,{envergadura:nv}); return;}
   if(e.target.closest(".plan-t")){planOpen=!planOpen; try{localStorage.setItem("obras-plan",planOpen?"1":"0")}catch(err){} renderList(); return;}
-  const sg=e.target.closest(".susp-t"); if(sg){const k=sg.dataset.e; fueraOpen[k]=fueraOpen[k]===false; renderList(); return;}
+  const sg=e.target.closest(".susp-t"); if(sg){const k=sg.dataset.e; fueraOpen[k]=!fueraOpen[k]; renderList(); return;}
   if(e.target.closest(".dels-t")){delOpen=!delOpen; renderList(); return;}
   const ae=e.target.closest("[data-edit],[data-askdel],[data-cancel],[data-dodel],[data-restore]");
   if(ae){
