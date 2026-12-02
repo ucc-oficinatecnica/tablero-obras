@@ -154,3 +154,4 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 ## Semáforo de los bloques de campus
 - `plazoBloque` en `index.html`: si la obra tiene **Fecha objetivo** (`limite`) manda esa fecha: pasada = demorada; faltan 7 días o menos (`AVISO_DIAS`) = por vencer; si no, en término. Sin fecha objetivo se usa el plazo de la etapa (`plazo`). Las marcas manuales de demora y "En espera" no suman.
 - Los bloques **no** muestran las etiquetas "N sin plazo" ni "+ N fuera del conteo" (el usuario pidió sacarlas); quedan ★ y ◆.
+- Los bloques tampoco llevan el texto "Entrar →" (el usuario pidió sacarlo); se entra tocando el bloque.

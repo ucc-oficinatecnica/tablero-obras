@@ -237,7 +237,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .cp-t.gst{background:var(--gst-bg,#e3efff);color:var(--gst-fg,#1d4f91)}
 .cp-t.late{background:#fde8e5;color:#b3261e}
 .cp-t.near{background:#fff1d6;color:#8a5a00}
-.cp-go{margin-top:auto;font:600 12px var(--f-body);color:var(--accent)}
 .back{margin:0 0 10px;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:999px;padding:6px 12px;font:600 12px var(--f-body);cursor:pointer}
 @media(max-width:560px){.cps{grid-template-columns:1fr}.cp{min-height:0}}
 .tab[aria-selected="true"] em{color:var(--surface);opacity:.8}
@@ -1332,7 +1331,7 @@ function homeHtml(){
     else if(!ok.length) top="Sin plazos cargados todavía";
     const tags=[nd?`<span class="cp-t dst">★ ${nd}</span>`:"",ng?`<span class="cp-t gst">◆ ${ng}</span>`:""].join("");
     const sem=(k,c,l)=>`<div class="sm ${c}"><b>${k}</b><small>${l}</small></div>`;
-    return `<button type="button" class="cp" style="background:${CAMP_COL[s]||"#0b5394"}" data-camp="${esc(s)}"><span class="cp-n">${esc(SEDE_LABEL[s])}</span><span class="cp-big">${act.length}<small>${act.length===1?"obra en curso":"obras en curso"}</small></span><span class="cp-sem">${sem(ok.length,"ok","en término")}${sem(near.length,"nr","por vencer")}${sem(late.length,"lt","demoradas")}</span><span class="cp-top">${top}</span><span class="cp-tags">${tags}</span><span class="cp-go">Entrar →</span></button>`;
+    return `<button type="button" class="cp" style="background:${CAMP_COL[s]||"#0b5394"}" data-camp="${esc(s)}"><span class="cp-n">${esc(SEDE_LABEL[s])}</span><span class="cp-big">${act.length}<small>${act.length===1?"obra en curso":"obras en curso"}</small></span><span class="cp-sem">${sem(ok.length,"ok","en término")}${sem(near.length,"nr","por vencer")}${sem(late.length,"lt","demoradas")}</span><span class="cp-top">${top}</span><span class="cp-tags">${tags}</span></button>`;
   };
   return `<div class="cps">${SEDES.map(card).join("")}</div>`;
 }
