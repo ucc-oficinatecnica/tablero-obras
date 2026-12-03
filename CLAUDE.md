@@ -164,3 +164,4 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 
 ## Fechas de obras en el Calendario (vista Mes)
 - Cada día muestra **los nombres** de las obras con Fecha objetivo (hasta 2 y "+N más"; en celular solo el número). Al tocar el día, el detalle de abajo lista todas con su campus y la pantalla baja sola hasta él. El usuario no quería ver "Límite 1" sin saber de qué obra era. En el detalle, cada obra se puede tocar: cierra el calendario y abre su campus con el detalle desplegado y resaltado (`irAObra`).
+- Tocar una obra en "Próximas fechas" lleva a su detalle (`data-ircp` → `irAObra`); tocar el resto del bloque abre el campus.

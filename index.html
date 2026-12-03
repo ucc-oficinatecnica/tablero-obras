@@ -464,6 +464,7 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 .cps .cp-f.tarde b{background:#fff;color:#a5221a}
 .cps .cp-f.cerca b{background:#ffe3a3;color:#5c3d00}
 .cps .cp-vacio{font:500 12px var(--f-body);color:#ffffffcc}
+.cps .cp-f[data-ircp]:hover{background:#ffffff24}.cps .cp-f:hover .cp-fn{text-decoration:underline}
 .cps .cp-f:nth-child(n+3){display:none}
 .cps.llena .cp-f:nth-child(n+3){display:flex}
 .cps.llena .cp-prox{flex:1 1 0;min-height:0;flex-wrap:wrap;overflow:hidden;align-content:flex-start}
@@ -1358,7 +1359,7 @@ addEventListener("resize",llenarInicio); addEventListener("load",llenarInicio); 
 // Lista de cada bloque: las obras con Fecha objetivo, primero las vencidas y las más cercanas
 function proximas(act){
   const l=act.filter(o=>asg(o).limite&&!["Terminada","Post-Venta"].includes(asg(o).estado)).sort((a,b)=>asg(a).limite<asg(b).limite?-1:asg(a).limite>asg(b).limite?1:porNombre(a,b)).slice(0,8);
-  const fila=o=>{const f=asg(o).limite, r=diasEntre(hoyS(),f), d=pYmd(f); return `<span class="cp-f${r<0?" tarde":r<=AVISO_DIAS?" cerca":""}"><span class="cp-fn">${esc(nom(o))}</span><b>${d.getDate()}/${d.getMonth()+1}</b></span>`;};
+  const fila=o=>{const f=asg(o).limite, r=diasEntre(hoyS(),f), d=pYmd(f); return `<span class="cp-f${r<0?" tarde":r<=AVISO_DIAS?" cerca":""}" data-ircp="${o.id}" title="Ir a ${esc(nom(o))}"><span class="cp-fn">${esc(nom(o))}</span><b>${d.getDate()}/${d.getMonth()+1}</b></span>`;};
   return `<span class="cp-pt">Próximas fechas</span><span class="cp-prox">${l.length?l.map(fila).join(""):`<span class="cp-vacio">Sin fechas cargadas</span>`}</span>`;
 }
 // Lleva a una obra (por ejemplo desde el calendario): abre su campus, despliega su detalle y la resalta
@@ -1551,6 +1552,7 @@ document.addEventListener("click",e=>{
   if(tg){const id=tg.dataset.toggle, it=document.getElementById("o-"+id); const op=!open.has(id);
     op?open.add(id):open.delete(id); it.classList.toggle("open",op); it.querySelector(".detail").hidden=!op; it.querySelector(".chev").setAttribute("aria-expanded",op); return;}
   const t=e.target.closest(".tab"); if(t){const v=t.dataset.sede; state.sede=v==="__home"?"":v; state.todas=v===""; saveFilters(); renderTabs(); renderList(); return;}
+  const irc=e.target.closest("[data-ircp]"); if(irc){irAObra(irc.dataset.ircp); return;}
   const cp=e.target.closest("[data-camp]"); if(cp){state.sede=cp.dataset.camp; state.todas=false; saveFilters(); renderTabs(); renderList(); window.scrollTo({top:0,behavior:"smooth"}); return;}
   if(e.target.closest("[data-home]")){state.sede=""; state.todas=false; saveFilters(); renderTabs(); renderList(); window.scrollTo({top:0,behavior:"smooth"}); return;}
   const b=e.target.closest(".seg button");
