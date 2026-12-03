@@ -264,6 +264,7 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 .nm{font-weight:700;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nm{display:flex;align-items:center;gap:8px}
 .nm span.t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nvo{flex:none;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1;color:#fff;background:#1b7f4b;border-radius:999px;padding:3px 7px}
 .ed{flex:none;width:20px;height:20px;border-radius:50%;border:1px dashed var(--line);background:transparent;color:var(--muted);font:700 10px var(--f-body);cursor:pointer;padding:0;line-height:1}
 .ed:hover{border-color:var(--accent)}
 .ed[data-v="Pequeña"]{border:0;background:var(--p);color:var(--surface)}
@@ -775,7 +776,7 @@ const BASE = [
 ["rc-divisorios-sum","RÍO CUARTO","Divisorios SUM","",""],
 ["rc-totem","RÍO CUARTO","Tótem de señalización","",""]
 ].map(([id,sede,nombre,martin,ot,def])=>({id,sede,nombre,martin,ot,def:Object.assign({responsable:"",lleva:"",envergadura:"",sehace:"",estado:"",prioridad:"",nombre:"",borrada:false,plan:[],prog:"",limite:"",teo:[],hist:[],prev:{}},def||{})}));
-const DEF0={responsable:"",lleva:"",envergadura:"",sehace:"",estado:"",prioridad:"",nombre:"",borrada:false,orden:null,plan:[],prog:"",limite:"",teo:[],hist:[],prev:{},demorada:false,espera:false,revisada:false};
+const DEF0={responsable:"",lleva:"",envergadura:"",sehace:"",estado:"",prioridad:"",nombre:"",borrada:false,orden:null,plan:[],prog:"",limite:"",teo:[],hist:[],prev:{},demorada:false,espera:false,revisada:false,nueva:""};
 let EXTRA=[];
 let OBRAS=BASE.slice();
 function setExtra(list){EXTRA=list; OBRAS=BASE.concat(EXTRA);}
@@ -783,7 +784,7 @@ function setExtra(list){EXTRA=list; OBRAS=BASE.concat(EXTRA);}
 const SEDES=["CAMPUS","CAMPUS URBANO","CENTRO","RÍO CUARTO"];
 const SEDE_LABEL={"CAMPUS":"Campus Universitario","CAMPUS URBANO":"Campus Urbano","CENTRO":"Campus Centro","RÍO CUARTO":"Campus Río Cuarto"};
 const OT="Oficina Técnica";
-function fix(x){let l=x.lleva||""; if(l==="Estudio externo"||l==="Mixto") l=x.estudio||""; return {responsable:x.responsable||"",lleva:l,envergadura:x.envergadura||"",sehace:x.sehace||"",estado:x.estado||"",prioridad:x.prioridad||"",nombre:typeof x.nombre==="string"?x.nombre:"",borrada:x.borrada===true,destacada:x.destacada===true,demorada:x.demorada===true,espera:x.espera===true,revisada:x.revisada===true,gestionar:x.gestionar===true,orden:(typeof x.orden==="number"&&isFinite(x.orden))?x.orden:null,plan:Array.isArray(x.plan)?x.plan.filter(n=>Number.isInteger(n)&&n>=0&&n<NDAYS):[],prog:(typeof x.prog==="string"&&pYmd(x.prog))?x.prog:"",limite:(typeof x.limite==="string"&&pYmd(x.limite))?x.limite:"",teo:Array.isArray(x.teo)?x.teo.filter(t=>t&&typeof t.e==="string"&&pYmd(t.i)&&pYmd(t.f)&&diasEntre(t.i,t.f)>=0).map(t=>({e:t.e,i:t.i,f:t.f})):[],hist:Array.isArray(x.hist)?x.hist.filter(h=>h&&typeof h.e==="string"&&pYmd(h.i)&&(!h.f||pYmd(h.f))).map(h=>({e:h.e,i:h.i,f:h.f||null})):[],prev:(x.prev&&typeof x.prev==="object")?Object.fromEntries(Object.entries(x.prev).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<=3650)):{}};}
+function fix(x){let l=x.lleva||""; if(l==="Estudio externo"||l==="Mixto") l=x.estudio||""; return {responsable:x.responsable||"",lleva:l,envergadura:x.envergadura||"",sehace:x.sehace||"",estado:x.estado||"",prioridad:x.prioridad||"",nombre:typeof x.nombre==="string"?x.nombre:"",borrada:x.borrada===true,destacada:x.destacada===true,demorada:x.demorada===true,nueva:(x.nueva==="no"||(typeof x.nueva==="string"&&pYmd(x.nueva)))?x.nueva:"",espera:x.espera===true,revisada:x.revisada===true,gestionar:x.gestionar===true,orden:(typeof x.orden==="number"&&isFinite(x.orden))?x.orden:null,plan:Array.isArray(x.plan)?x.plan.filter(n=>Number.isInteger(n)&&n>=0&&n<NDAYS):[],prog:(typeof x.prog==="string"&&pYmd(x.prog))?x.prog:"",limite:(typeof x.limite==="string"&&pYmd(x.limite))?x.limite:"",teo:Array.isArray(x.teo)?x.teo.filter(t=>t&&typeof t.e==="string"&&pYmd(t.i)&&pYmd(t.f)&&diasEntre(t.i,t.f)>=0).map(t=>({e:t.e,i:t.i,f:t.f})):[],hist:Array.isArray(x.hist)?x.hist.filter(h=>h&&typeof h.e==="string"&&pYmd(h.i)&&(!h.f||pYmd(h.f))).map(h=>({e:h.e,i:h.i,f:h.f||null})):[],prev:(x.prev&&typeof x.prev==="object")?Object.fromEntries(Object.entries(x.prev).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<=3650)):{}};}
 const PLAN_START=new Date(2026,9,5), NWEEKS=43, NDAYS=NWEEKS*5, CW=12, PW=NDAYS*CW;
 const MESES=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
 const MHUE={9:"#4a90c8",10:"#5aa6a0",11:"#8a9bb0",0:"#d9772f",1:"#e08a5a",2:"#c9a227",3:"#7bb36a",4:"#b07ac0",5:"#5f8fd6",6:"#d46a8a"};
@@ -1268,6 +1269,12 @@ const vencida=a=>!!a.limite&&a.estado!=="Terminada"&&diasEntre(a.limite,hoyS())>
 function celdaFecha(o,a){
   return `<div class="c-fecha ${vencida(a)?"past":a.limite?"":"sin"}"><span class="lbl-f">Fecha objetivo</span><input type="date" id="fo-${o.id}" data-id="${o.id}" data-lim value="${esc(a.limite)}" aria-label="Fecha objetivo de ${esc(nom(o))}" title="${vencida(a)?"La fecha objetivo ya pasó":"Fecha objetivo"}" ${canWrite?"":"disabled"}></div>`;
 }
+// Etiqueta "Nuevo": dura 20 días. Sale sola en las obras que se carguen de ahora en adelante; también se pone o se saca con el botón.
+// a.nueva: "" = según la fecha en que se cargó, "aaaa-mm-dd" = puesta a mano ese día, "no" = sacada a mano
+const DIAS_NUEVA=20;
+const NUEVO_DESDE=1796318857000; // las obras cargadas antes de que existiera la etiqueta no la llevan sola
+const desdeNueva=(o,a)=>a.nueva==="no"?"":a.nueva||(o.creado>=NUEVO_DESDE?ymd(new Date(o.creado)):"");
+const esNueva=(o,a)=>{const d=desdeNueva(o,a); return !!d&&diasEntre(d,hoyS())<DIAS_NUEVA;};
 const casillaRev=(o,a)=>!revision||FUERA.includes(a.estado)?"":`<button type="button" class="rv" role="checkbox" data-rv="${o.id}" aria-checked="${!!a.revisada}" title="${a.revisada?"Revisada: tocá para devolverla a la lista":"Marcar como revisada"}" aria-label="Revisada: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.revisada?"✓":""}</button>`;
 // Columnas compactas en computadora: etapas con nombre corto y "OT" por Oficina Técnica (se guarda el nombre completo)
 const CORTAS={"Proyecto / Planificación":"Proyecto","Presupuestación / Adjudicación":"Presupuesto"};
@@ -1295,7 +1302,7 @@ function row(o,showSede){
   return `<div class="item ${done?"done":""} ${isOpen?"open":""} ${sgOpen?"sgopen":""} ${a.estado==="Suspendida"?"no":FUERA.includes(a.estado)?"fu":""}" id="o-${o.id}">
     <div class="row">
       <div class="main-cell">
-        <div class="nm">${casillaRev(o,a)}<button class="ed" type="button" data-ed="${o.id}" data-v="${a.envergadura}" title="Envergadura: ${a.envergadura||"sin definir"} (tocá para cambiar)" aria-label="Envergadura de ${esc(nom(o))}: ${a.envergadura||"sin definir"}" ${canWrite?"":"disabled"}>${a.envergadura?a.envergadura[0]:""}</button><button class="st${a.destacada?" on":""}" type="button" data-star="${o.id}" aria-pressed="${!!a.destacada}" title="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}" aria-label="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.destacada?"★":"☆"}</button><button class="rx${a.gestionar?" on":""}" type="button" data-rayo="${o.id}" aria-pressed="${!!a.gestionar}" title="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}" aria-label="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.gestionar?"◆":"◇"}</button><input class="nmin" id="nm-${o.id}" data-id="${o.id}" data-f="nombre" value="${esc(nom(o))}" aria-label="Nombre de la obra" title="Tocá para editar el nombre" ${canWrite?"":"readonly"}>${showSede&&!state.sede?`<span class="sd" title="${SEDE_LABEL[o.sede]}">${SEDE_LABEL[o.sede].replace(/^Campus /,"")}</span>`:""}${planOpen?`<button class="chev sgt" type="button" data-sgtoggle="${o.id}" aria-expanded="${sgOpen}" title="Ver seguimiento de etapas" aria-label="Seguimiento de etapas de ${esc(nom(o))}">▸</button>`:""}</div>
+        <div class="nm">${casillaRev(o,a)}<button class="ed" type="button" data-ed="${o.id}" data-v="${a.envergadura}" title="Envergadura: ${a.envergadura||"sin definir"} (tocá para cambiar)" aria-label="Envergadura de ${esc(nom(o))}: ${a.envergadura||"sin definir"}" ${canWrite?"":"disabled"}>${a.envergadura?a.envergadura[0]:""}</button><button class="st${a.destacada?" on":""}" type="button" data-star="${o.id}" aria-pressed="${!!a.destacada}" title="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}" aria-label="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.destacada?"★":"☆"}</button><button class="rx${a.gestionar?" on":""}" type="button" data-rayo="${o.id}" aria-pressed="${!!a.gestionar}" title="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}" aria-label="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.gestionar?"◆":"◇"}</button><input class="nmin" id="nm-${o.id}" data-id="${o.id}" data-f="nombre" value="${esc(nom(o))}" aria-label="Nombre de la obra" title="Tocá para editar el nombre" ${canWrite?"":"readonly"}>${esNueva(o,a)?`<span class="nvo">Nuevo</span>`:""}${showSede&&!state.sede?`<span class="sd" title="${SEDE_LABEL[o.sede]}">${SEDE_LABEL[o.sede].replace(/^Campus /,"")}</span>`:""}${planOpen?`<button class="chev sgt" type="button" data-sgtoggle="${o.id}" aria-expanded="${sgOpen}" title="Ver seguimiento de etapas" aria-label="Seguimiento de etapas de ${esc(nom(o))}">▸</button>`:""}</div>
       </div>
       <div class="c-pr">${sel("pr","prioridad",PR,a.prioridad,"—","Prioridad")}</div>
       <div class="c-est${marcasEtapa(a)}">${iconosEtapa(a)}${sel("es","estado",ESTADOS,a.estado,"Estado / Etapa","Estado")}${planOpen?`<span class="lanes" aria-hidden="true"><b>Real</b><b>Previsto</b></span>`:""}</div>
@@ -1313,7 +1320,7 @@ function row(o,showSede){
       <div class="saved" id="s-${o.id}"></div>
       ${canWrite?(editing===o.id?`<form class="acts renf" data-ren="${o.id}"><input id="rn-${o.id}" data-id="${o.id}" class="rnin" value="${esc(nom(o))}" aria-label="Nuevo nombre"><button type="submit" class="act pri">Guardar nombre</button><button type="button" class="act" data-cancel>Cancelar</button></form>`
         :confirmDel===o.id?`<div class="acts"><span class="warn-t">¿Borrar esta obra de la lista?</span><button type="button" class="act danger" data-dodel="${o.id}">Sí, borrar</button><button type="button" class="act" data-cancel>Cancelar</button></div>`
-        :`<div class="acts">${puedeDemora(a)?`<button type="button" class="act" data-demora="${o.id}" aria-pressed="${a.demorada}">${a.demorada?"Quitar aviso de demora":"Marcar como demorada"}</button>`:""}${puedeDemora(a)?`<button type="button" class="act" data-espera="${o.id}" aria-pressed="${a.espera}">${a.espera?"Quitar en espera":"Marcar en espera"}</button>`:""}<button type="button" class="act" data-askdel="${o.id}">Borrar obra</button></div>`):""}
+        :`<div class="acts">${puedeDemora(a)?`<button type="button" class="act" data-demora="${o.id}" aria-pressed="${a.demorada}">${a.demorada?"Quitar aviso de demora":"Marcar como demorada"}</button>`:""}${puedeDemora(a)?`<button type="button" class="act" data-espera="${o.id}" aria-pressed="${a.espera}">${a.espera?"Quitar en espera":"Marcar en espera"}</button>`:""}<button type="button" class="act" data-nueva="${o.id}" aria-pressed="${esNueva(o,a)}">${esNueva(o,a)?"Quitar etiqueta Nuevo":"Marcar como nueva"}</button><button type="button" class="act" data-askdel="${o.id}">Borrar obra</button></div>`):""}
     </div>
   </div>`;
 }
@@ -1533,6 +1540,8 @@ document.addEventListener("click",e=>{
   if(rv){const id=rv.dataset.rv, o=OBRAS.find(x=>x.id===id); if(o&&canWrite){save(id,{revisada:!asg(o).revisada}); renderList();} return;}
   const rvr=e.target.closest("[data-rvr]");
   if(rvr){ if(rvr.dataset.rvr==="si"&&canWrite) todasRevisadas().forEach(o=>save(o.id,{revisada:false})); revConfirm=rvr.dataset.rvr==="ask"; renderList(); return;}
+  const nu=e.target.closest("[data-nueva]");
+  if(nu){const id=nu.dataset.nueva, o=OBRAS.find(x=>x.id===id); if(o&&canWrite){save(id,{nueva:esNueva(o,asg(o))?"no":hoyS()}); renderList();} return;}
   const es=e.target.closest("[data-espera]");
   if(es){const id=es.dataset.espera, o=OBRAS.find(x=>x.id===id); if(o&&canWrite){save(id,{espera:!asg(o).espera}); renderList();} return;}
   const dm=e.target.closest("[data-demora]");
@@ -1583,7 +1592,7 @@ document.addEventListener("submit",async e=>{
   const f=e.target.closest(".addf"); if(!f) return; e.preventDefault();
   const inp=f.querySelector("input"), v=inp.value.trim(), sede=f.dataset.sede; if(!v) return;
   inp.value="";
-  if(!db){setExtra(EXTRA.concat([{id:"local-"+Date.now(),sede,nombre:v,martin:"",ot:"",def:{...DEF0}}])); renderAll(); return;}
+  if(!db){setExtra(EXTRA.concat([{id:"local-"+Date.now(),creado:Date.now(),sede,nombre:v,martin:"",ot:"",def:{...DEF0}}])); renderAll(); return;}
   try{await db.collection("obras").add({sede,nombre:v.slice(0,200),creado:Date.now()});}
   catch(err){inp.value=v; showNotice("No se pudo agregar la obra. Probá de nuevo.");}
 });
@@ -1705,7 +1714,7 @@ renderAll();
   },err=>{ if(err&&err.code==="permission-denied"){location.reload(); return;} showNotice("Se cortó la conexión con los datos compartidos. Recargá la página.");});
   db.collection("obras").orderBy("creado").onSnapshot(snap=>{
     const list=[]; snap.docs.forEach(doc=>{ if(!doc.exists) return; const x=doc.data(); if(!SEDES.includes(x.sede)||typeof x.nombre!=="string") return;
-      list.push({id:doc.id,sede:x.sede,nombre:x.nombre,martin:"",ot:"",def:{...DEF0}}); });
+      list.push({id:doc.id,sede:x.sede,nombre:x.nombre,creado:typeof x.creado==="number"?x.creado:0,martin:"",ot:"",def:{...DEF0}}); });
     setExtra(list); refreshFromStore();
   },err=>{});
   db.collection("comentarios").orderBy("fecha").onSnapshot(async snap=>{

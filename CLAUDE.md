@@ -169,3 +169,8 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 
 ## Estructura de cuatro columnas (más de 1200 px)
 - Tarjetas de arriba, buscador y botón de revisión se alinean con las cuatro columnas de los campus: columna 1 = Obras + Prioridad, 2 = Envergadura, 3 = Etapa, 4 = Quién lo lleva; el buscador ocupa 3 columnas y "Revisión" la cuarta. El usuario quiere **los mismos gráficos**, solo acomodados.
+
+## Etiqueta "Nuevo"
+
+- Dura 20 días (`DIAS_NUEVA`). Aparece sola solo en las obras cargadas desde la página a partir de `NUEVO_DESDE` (colección `obras`, campo `creado`; las anteriores no) y se puede poner o sacar con el botón dentro de la obra.
+- Campo `nueva` en `asignaciones/<obraId>`: `""` según `creado`, `"aaaa-mm-dd"` puesta a mano ese día, `"no"` sacada a mano.
