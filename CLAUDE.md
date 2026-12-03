@@ -174,3 +174,7 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 
 - Dura 20 días (`DIAS_NUEVA`). Aparece sola solo en las obras cargadas desde la página a partir de `NUEVO_DESDE` (colección `obras`, campo `creado`; las anteriores no) y se puede poner o sacar con el botón dentro de la obra.
 - Campo `nueva` en `asignaciones/<obraId>`: `""` según `creado`, `"aaaa-mm-dd"` puesta a mano ese día, `"no"` sacada a mano.
+
+## Sin barra de desplazamiento
+
+- La página no muestra su barra (`html{scrollbar-width:none}`); se baja con rueda, touchpad o teclado. En el Inicio se apretó el espacio para que entre entero, también con Revisión prendida. Con la barra visible, `#quien` quedaba más ancho que la ventana y aparecía además una barra horizontal.
