@@ -155,3 +155,7 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - `plazoBloque` en `index.html`: si la obra tiene **Fecha objetivo** (`limite`) manda esa fecha: pasada = demorada; faltan 7 días o menos (`AVISO_DIAS`) = por vencer; si no, en término. Sin fecha objetivo se usa el plazo de la etapa (`plazo`). Las marcas manuales de demora y "En espera" no suman.
 - Los bloques **no** muestran las etiquetas "N sin plazo" ni "+ N fuera del conteo" (el usuario pidió sacarlas); quedan ★ y ◆.
 - Los bloques tampoco llevan el texto "Entrar →" (el usuario pidió sacarlo); se entra tocando el bloque.
+
+## Columnas compactas (para que se lea el nombre de la obra)
+- En computadora las columnas son angostas: etapas con nombre corto (`CORTAS`: "Proyecto", "Presupuesto"), "OT" en vez de "Oficina Técnica" (se guarda el nombre completo; escribir "OT" también vale), título "Lleva" y la etiqueta de campus sin la palabra "Campus". Fecha objetivo y Responsable se ven completos. En celular queda como antes.
+- El usuario descartó un cartel flotante al pasar el mouse: no agregarlo.

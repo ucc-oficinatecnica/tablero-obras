@@ -426,7 +426,7 @@ main{padding-block:10px 60px;display:grid;gap:18px}
   .detail{padding-left:13px}
 }
 /* Columna Fecha objetivo (es el mismo dato que la fecha límite) */
-@media (min-width:761px){.hdr,.row{grid-template-columns:minmax(0,1fr) 86px 190px 126px 164px 140px 26px}}
+@media (min-width:761px){.hdr,.row{grid-template-columns:minmax(0,1fr) 72px 124px 118px 84px 140px 26px;gap:8px}.row select,.row .c-lleva input,.row .c-resp input,.row .c-fecha input{padding-inline:5px}.hdr>span{white-space:nowrap}}
 .c-fecha{min-width:0}
 .c-fecha input{width:100%;box-sizing:border-box;font:600 11.5px var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
 .c-fecha.sin input{color:var(--muted);font-weight:400}
@@ -436,7 +436,7 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 .g-obj{position:absolute;top:21px;height:15px;z-index:2;font:700 9.5px/15px var(--f-body);white-space:nowrap;padding:0 5px;border-radius:4px;background:var(--accent);color:var(--surface);transform:translateX(-100%)}
 .g-obj.der{transform:none}
 .g-obj.past{background:var(--martin)}
-@media (min-width:761px) and (max-width:1150px){.hdr,.row{grid-template-columns:minmax(200px,1fr) 70px minmax(0,1.2fr) 118px minmax(0,1fr) minmax(0,1fr) 26px;gap:6px}}
+@media (min-width:761px) and (max-width:1150px){.hdr,.row{grid-template-columns:minmax(200px,1fr) 66px 108px 114px 62px minmax(0,.6fr) 26px;gap:6px}}
 @media (max-width:760px){.row .c-fecha{grid-column:1/-1;display:flex;align-items:center;gap:8px}.lbl-f{display:inline;font-size:11px;color:var(--muted)}.row .c-fecha input{width:auto}}
 /* Modo revisión */
 .rv{flex:none;width:20px;height:20px;box-sizing:border-box;display:grid;place-items:center;border:2px solid var(--muted);border-radius:5px;background:var(--surface);color:#fff;font:800 12px/1 var(--f-body);padding:0;cursor:pointer;margin-right:4px}
@@ -1236,6 +1236,11 @@ function celdaFecha(o,a){
   return `<div class="c-fecha ${vencida(a)?"past":a.limite?"":"sin"}"><span class="lbl-f">Fecha objetivo</span><input type="date" id="fo-${o.id}" data-id="${o.id}" data-lim value="${esc(a.limite)}" aria-label="Fecha objetivo de ${esc(nom(o))}" title="${vencida(a)?"La fecha objetivo ya pasó":"Fecha objetivo"}" ${canWrite?"":"disabled"}></div>`;
 }
 const casillaRev=(o,a)=>!revision||FUERA.includes(a.estado)?"":`<button type="button" class="rv" role="checkbox" data-rv="${o.id}" aria-checked="${!!a.revisada}" title="${a.revisada?"Revisada: tocá para devolverla a la lista":"Marcar como revisada"}" aria-label="Revisada: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.revisada?"✓":""}</button>`;
+// Columnas compactas en computadora: etapas con nombre corto y "OT" por Oficina Técnica (se guarda el nombre completo)
+const CORTAS={"Proyecto / Planificación":"Proyecto","Presupuestación / Adjudicación":"Presupuesto"};
+const compacto=()=>innerWidth>760;
+const etiqueta=x=>compacto()&&CORTAS[x]||x;
+matchMedia("(max-width:760px)").addEventListener("change",()=>renderList());
 function row(o,showSede){
   const a=asg(o);
   const done=a.responsable&&a.lleva&&a.envergadura;
@@ -1252,17 +1257,17 @@ function row(o,showSede){
     return html?`<div class="cm nota"><span class="tag">Nota</span><div class="ents">${html}</div></div>`:"";
   }).join("");
   const isOpen=open.has(o.id);
-  const sel=(cls,f,opts,v,ph,lbl)=>`<select class="${cls} ${v?"":"empty"}" id="${f}-${o.id}" data-id="${o.id}" data-f="${f}" data-v="${esc(v)}" aria-label="${lbl} de ${esc(nom(o))}" ${canWrite?"":"disabled"}><option value="">${ph}</option>${opts.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("")}</select>`;
+  const sel=(cls,f,opts,v,ph,lbl)=>`<select class="${cls} ${v?"":"empty"}" id="${f}-${o.id}" data-id="${o.id}" data-f="${f}" data-v="${esc(v)}" aria-label="${lbl} de ${esc(nom(o))}" ${canWrite?"":"disabled"}><option value="">${ph}</option>${opts.map(x=>`<option value="${esc(x)}" ${x===v?"selected":""}>${etiqueta(x)}</option>`).join("")}</select>`;
   const sgOpen=planOpen&&openSg.has(o.id);
   return `<div class="item ${done?"done":""} ${isOpen?"open":""} ${sgOpen?"sgopen":""} ${a.estado==="Suspendida"?"no":FUERA.includes(a.estado)?"fu":""}" id="o-${o.id}">
     <div class="row">
       <div class="main-cell">
-        <div class="nm">${casillaRev(o,a)}<button class="ed" type="button" data-ed="${o.id}" data-v="${a.envergadura}" title="Envergadura: ${a.envergadura||"sin definir"} (tocá para cambiar)" aria-label="Envergadura de ${esc(nom(o))}: ${a.envergadura||"sin definir"}" ${canWrite?"":"disabled"}>${a.envergadura?a.envergadura[0]:""}</button><button class="st${a.destacada?" on":""}" type="button" data-star="${o.id}" aria-pressed="${!!a.destacada}" title="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}" aria-label="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.destacada?"★":"☆"}</button><button class="rx${a.gestionar?" on":""}" type="button" data-rayo="${o.id}" aria-pressed="${!!a.gestionar}" title="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}" aria-label="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.gestionar?"◆":"◇"}</button><input class="nmin" id="nm-${o.id}" data-id="${o.id}" data-f="nombre" value="${esc(nom(o))}" aria-label="Nombre de la obra" title="Tocá para editar el nombre" ${canWrite?"":"readonly"}>${showSede&&!state.sede?`<span class="sd">${SEDE_LABEL[o.sede]}</span>`:""}${planOpen?`<button class="chev sgt" type="button" data-sgtoggle="${o.id}" aria-expanded="${sgOpen}" title="Ver seguimiento de etapas" aria-label="Seguimiento de etapas de ${esc(nom(o))}">▸</button>`:""}</div>
+        <div class="nm">${casillaRev(o,a)}<button class="ed" type="button" data-ed="${o.id}" data-v="${a.envergadura}" title="Envergadura: ${a.envergadura||"sin definir"} (tocá para cambiar)" aria-label="Envergadura de ${esc(nom(o))}: ${a.envergadura||"sin definir"}" ${canWrite?"":"disabled"}>${a.envergadura?a.envergadura[0]:""}</button><button class="st${a.destacada?" on":""}" type="button" data-star="${o.id}" aria-pressed="${!!a.destacada}" title="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}" aria-label="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.destacada?"★":"☆"}</button><button class="rx${a.gestionar?" on":""}" type="button" data-rayo="${o.id}" aria-pressed="${!!a.gestionar}" title="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}" aria-label="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.gestionar?"◆":"◇"}</button><input class="nmin" id="nm-${o.id}" data-id="${o.id}" data-f="nombre" value="${esc(nom(o))}" aria-label="Nombre de la obra" title="Tocá para editar el nombre" ${canWrite?"":"readonly"}>${showSede&&!state.sede?`<span class="sd" title="${SEDE_LABEL[o.sede]}">${SEDE_LABEL[o.sede].replace(/^Campus /,"")}</span>`:""}${planOpen?`<button class="chev sgt" type="button" data-sgtoggle="${o.id}" aria-expanded="${sgOpen}" title="Ver seguimiento de etapas" aria-label="Seguimiento de etapas de ${esc(nom(o))}">▸</button>`:""}</div>
       </div>
       <div class="c-pr">${sel("pr","prioridad",PR,a.prioridad,"—","Prioridad")}</div>
       <div class="c-est${marcasEtapa(a)}">${iconosEtapa(a)}${sel("es","estado",ESTADOS,a.estado,"Estado / Etapa","Estado")}${planOpen?`<span class="lanes" aria-hidden="true"><b>Real</b><b>Previsto</b></span>`:""}</div>
       ${celdaFecha(o,a)}
-      <div class="c-lleva"><input id="l-${o.id}" list="lleva-list" data-id="${o.id}" data-f="lleva" value="${esc(a.lleva)}" placeholder="Oficina Técnica o estudio" aria-label="Quién lleva ${esc(nom(o))}" ${canWrite?"":"disabled"}></div>
+      <div class="c-lleva"><input id="l-${o.id}" list="lleva-list" data-id="${o.id}" data-f="lleva" value="${esc(compacto()&&a.lleva===OT?"OT":a.lleva)}" title="${esc(a.lleva||"Quién lo lleva")}" placeholder="${compacto()?"—":"Oficina Técnica o estudio"}" aria-label="Quién lleva ${esc(nom(o))}" ${canWrite?"":"disabled"}></div>
       <div class="c-resp"><input id="r-${o.id}" list="people" data-id="${o.id}" data-f="responsable" value="${esc(a.responsable)}" placeholder="Responsable" aria-label="Responsable de ${esc(nom(o))}" ${canWrite?"":"disabled"}></div>
       <span class="c-chev"><button class="chev" type="button" data-toggle="${o.id}" aria-expanded="${isOpen}" aria-label="Ver comentarios">▸</button></span>
       ${planOpen?`<div class="gt" style="width:2580px;background-image:${PLAN_BG}">${barsHtml(a)}${TODAY_IDX>=0?`<i class="g-today" style="left:${TODAY_IDX*CW+CW/2}px"></i>`:""}</div>`:""}
@@ -1280,7 +1285,7 @@ function row(o,showSede){
   </div>`;
 }
 
-const hdr=()=>`<div class="hdr"><span class="h-obra">Obra <button type="button" class="plan-t" aria-pressed="${planOpen}">${planOpen?"◂ Cerrar planificación":"Planificación ▸"}</button></span><span class="h-pr">Prioridad</span><span>Estado / Etapa</span><span class="h-fe">Fecha objetivo</span><span class="h-ll">Quién lo lleva</span><span class="h-rs">Responsable</span><span class="h-ch"></span>${planOpen?`<span class="h-g">${PLAN_HDR}</span>`:""}</div>`;
+const hdr=()=>`<div class="hdr"><span class="h-obra">Obra <button type="button" class="plan-t" aria-pressed="${planOpen}">${planOpen?"◂ Cerrar planificación":"Planificación ▸"}</button></span><span class="h-pr">Prioridad</span><span>Estado / Etapa</span><span class="h-fe">Fecha objetivo</span><span class="h-ll" title="Quién lo lleva">Lleva</span><span class="h-rs">Responsable</span><span class="h-ch"></span>${planOpen?`<span class="h-g">${PLAN_HDR}</span>`:""}</div>`;
 const isFuera=o=>FUERA.includes(asg(o).estado);
 // Orden manual de las obras dentro de cada sede: cada obra puede tener un número "orden"; si no lo tiene, vale su posición original x 1000
 const ordOf=o=>{const v=asg(o).orden; return typeof v==="number"?v:OBRAS.indexOf(o)*1000;};
@@ -1575,7 +1580,7 @@ document.addEventListener("change",e=>{
   if(i.matches("[data-pz]")){const m={...DEFPREV}, n=parseInt(i.value,10); if(n>0&&n<=3650) m[i.dataset.pz]=n; else delete m[i.dataset.pz]; setDefaults(m); return;}
   if(i.matches(".row select")){const v=i.value; i.dataset.v=v; i.classList.toggle("empty",!v); if(i.dataset.f==="estado") cambiarEtapa(i.dataset.id,v); else save(i.dataset.id,{[i.dataset.f]:v}); if(i.dataset.f==="estado"){renderAll();} return;}
   if(i.matches(".nmin")){const o=OBRAS.find(x=>x.id===i.dataset.id), v=i.value.trim(); save(o.id,{nombre:(!v||v===o.nombre)?"":v.slice(0,200)}); if(!v) i.value=o.nombre; return;}
-  if(i.matches(".row input")){save(i.dataset.id,{[i.dataset.f]:i.value.trim()}); if(i.dataset.f==="responsable") renderRespFilter();}
+  if(i.matches(".row input")){let v=i.value.trim(); if(i.dataset.f==="lleva"&&/^ot$/i.test(v)) v=OT; save(i.dataset.id,{[i.dataset.f]:v}); if(i.dataset.f==="responsable") renderRespFilter();}
 });
 function gIdx(el,x){const r=el.getBoundingClientRect(); return Math.max(0,Math.min(NDAYS-1,Math.floor((x-r.left)/CW)));}
 document.addEventListener("pointerdown",e=>{
