@@ -161,3 +161,6 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - El usuario descartó un cartel flotante al pasar el mouse: no agregarlo.
 - El usuario quiere ver **todo el Inicio sin bajar**: desde 1000 px de ancho los cuatro bloques van en una sola fila, y con ventanas bajas (hasta 780 px de alto) se achica el encabezado. Cualquier cosa que se agregue arriba o en los bloques tiene que seguir entrando. Además los bloques se estiran para ocupar el alto libre de la ventana (`llenarInicio`, clase `llena`, tope 520 px).
 - Semáforo de los bloques en **círculos**, letra moderada y la **misma estructura en los cuatro** (el usuario encontró la letra muy grande y no quiso rectángulos altos).
+
+## Fechas de obras en el Calendario (vista Mes)
+- Cada día muestra **los nombres** de las obras con Fecha objetivo (hasta 2 y "+N más"; en celular solo el número). Al tocar el día, el detalle de abajo lista todas con su campus y la pantalla baja sola hasta él. El usuario no quería ver "Límite 1" sin saber de qué obra era.

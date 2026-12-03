@@ -2343,6 +2343,8 @@ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>window.al
 .cl-f{font:600 9.5px/1.15 var(--f-body);color:var(--cv-fer);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cl-v{display:inline-block;font:700 9.5px var(--f-body);background:var(--cv-vacs);color:var(--cv-vacf);border-radius:5px;padding:1px 5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cl-l{display:inline-block;font:700 9.5px var(--f-body);background:var(--cv-lims);color:var(--cv-lim);border-radius:5px;padding:1px 5px}
+.cl-c{grid-template-columns:minmax(0,1fr)}.cl-ln{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cl-mas{font:700 9.5px var(--f-body);color:var(--cv-lim)}.cl-lc{display:none}
+@media (max-width:640px){.cl-ln{display:none}.cl-lc{display:inline-block}}
 .cl-a{position:absolute;left:0;right:0;bottom:0;display:flex;height:5px}
 .cl-a i{flex:1}
 .cl-det{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
@@ -2707,13 +2709,13 @@ window.initCalendario=function(db){
         :`<span class="cl-bar${g.izq?" izq":""}${g.der?" der":""}" style="grid-column:${g.c1}/${g.c2};grid-row:${g.k+1};background:${PCOL[hash(g.x.t)%PCOL.length]}" title="${esc(g.x.t+" · "+rango(g.x.d1,g.x.d2))}">${esc(nombre1(g.x.t))}</span>`).join("");
       let celdas="";
       for(let i=0;i<7;i++){const d=new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+i), s=ymd(d), e=eventos(s), finde=d.getDay()===0||d.getDay()===6, esFer=e.fer.length>0;
-        celdas+=`<button type="button" class="cl-c${finde?" fin":""}${esFer?" fer":""}${d.getMonth()!==m?" otro":""}${s===hoy?" hoy":""}${s===sel?" sel":""}" data-dia="${s}" aria-label="${largo(s)}"><span class="cl-n">${d.getDate()}</span>${e.fer.map(x=>`<span class="cl-f" title="${esc(x.t)}">${esc(x.t)}</span>`).join("")}${e.lim.length?`<span class="cl-l">Límite ${e.lim.length}</span>`:""}</button>`;}
+        celdas+=`<button type="button" class="cl-c${finde?" fin":""}${esFer?" fer":""}${d.getMonth()!==m?" otro":""}${s===hoy?" hoy":""}${s===sel?" sel":""}" data-dia="${s}" aria-label="${largo(s)}"><span class="cl-n">${d.getDate()}</span>${e.fer.map(x=>`<span class="cl-f" title="${esc(x.t)}">${esc(x.t)}</span>`).join("")}${e.lim.slice(0,2).map(x=>`<span class="cl-l cl-ln" title="${esc(x.t+" · "+x.sede)}">${esc(x.t)}</span>`).join("")}${e.lim.length>2?`<span class="cl-mas cl-ln">+${e.lim.length-2} más</span>`:""}${e.lim.length?`<span class="cl-l cl-lc">${e.lim.length}</span>`:""}</button>`;}
       semanas+=`<div class="cl-wk" style="--lanes:${fin.length}">${celdas}<div class="cl-bars">${barras}</div></div>`;
     }
     let det="";
     if(sel){const e=eventos(sel), hay=e.fer.length+e.aca.length+e.vac.length+e.lim.length, x_=id=>`<button type="button" class="cl-dx" data-del="${esc(id)}" aria-label="Sacar" title="Sacar">×</button>`;
       det=`<div class="cl-det"><h4>${cap1(parse(sel).toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</h4>`
-       +(hay?e.fer.map(x=>`<p class="t-fer"><b>Feriado</b><span>${esc(x.t)}</span>${x_(x.id)}</p>`).join("")+e.aca.map(x=>`<p class="t-aca"><b>Académico</b><span>${esc(x.t)} <small>${rango(x.d1,x.d2)}</small></span>${x_(x.id)}</p>`).join("")+e.vac.map(x=>`<p class="t-vac"><b>Vacaciones</b><span>${esc(x.t)} <small>${rango(x.d1,x.d2)}</small></span><button type="button" class="cl-dx txt" data-vedit="${esc(x.t)}">Editar</button></p>`).join("")+e.lim.map(x=>`<p class="t-lim"><b>Límite</b><span>${esc(x.t)} <small>${esc(x.sede)}</small></span></p>`).join(""):`<small>No hay nada marcado este día.</small>`)+`</div>`;}
+       +(hay?e.fer.map(x=>`<p class="t-fer"><b>Feriado</b><span>${esc(x.t)}</span>${x_(x.id)}</p>`).join("")+e.aca.map(x=>`<p class="t-aca"><b>Académico</b><span>${esc(x.t)} <small>${rango(x.d1,x.d2)}</small></span>${x_(x.id)}</p>`).join("")+e.vac.map(x=>`<p class="t-vac"><b>Vacaciones</b><span>${esc(x.t)} <small>${rango(x.d1,x.d2)}</small></span><button type="button" class="cl-dx txt" data-vedit="${esc(x.t)}">Editar</button></p>`).join("")+e.lim.map(x=>`<p class="t-lim"><b>Obra</b><span>${esc(x.t)} <small>${esc(x.sede)}</small></span></p>`).join(""):`<small>No hay nada marcado este día.</small>`)+`</div>`;}
     return `<div class="cl-nav"><button data-nav="-1" aria-label="Mes anterior">‹</button><button data-nav="1" aria-label="Mes siguiente">›</button><h3>${nm}</h3><span class="cl-vsw" role="group" aria-label="Forma de ver el calendario"><button type="button" data-vv="mes" aria-pressed="${vista==='mes'}">${IC_G}Mes</button><button type="button" data-vv="tl" aria-pressed="${vista==='tl'}">${IC_L}Línea de tiempo</button></span></div>
       ${cap}
       <div><div class="cl-wd">${["L","M","M","J","V","S","D"].map(x=>`<span>${x}</span>`).join("")}</div><div class="cl-grid">${semanas}</div></div>${det}`;
@@ -2794,7 +2796,7 @@ window.initCalendario=function(db){
     const vp=e.target.closest("[data-vp]"); if(vp){vpers=vpers===vp.dataset.vp?"":vp.dataset.vp; pintar(); return;}
     const tn=e.target.closest("[data-tlnav]"); if(tn){const k=+tn.dataset.tlnav; tlIni=k?new Date(tlIni.getFullYear(),tlIni.getMonth()+k,1):new Date(new Date().getFullYear(),new Date().getMonth(),1); pintar(); return;}
     const ti=e.target.closest("[data-tl]"); if(ti){tlInfo=ti.dataset.tl; pintar(); return;}
-    const d=e.target.closest("[data-dia]"); if(d){sel=sel===d.dataset.dia?null:d.dataset.dia; pintar(); return;}
+    const d=e.target.closest("[data-dia]"); if(d){sel=sel===d.dataset.dia?null:d.dataset.dia; pintar(); if(sel){const det=$("cl-b").querySelector(".cl-det"); if(det) det.scrollIntoView({block:"nearest",behavior:"smooth"});} return;}
     const x=e.target.closest("[data-del]"); if(x){const id=x.dataset.del;
       try{ if(id.startsWith("abase:")){ const k=id.slice(6), d=k.slice(0,10); if(confirm("¿Sacar este período de la lista?")) await col.doc(nid()).set({tipo:"oculto",d1:d,d2:d,t:"a:"+k.slice(11),n:firma(),f:Date.now()}); }
            else if(id.startsWith("base:")){ if(confirm("¿Sacar este feriado de la lista?")) await col.doc(nid()).set({tipo:"oculto",d1:id.slice(5),d2:id.slice(5),t:"",n:firma(),f:Date.now()}); }
