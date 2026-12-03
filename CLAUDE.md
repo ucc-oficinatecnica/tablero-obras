@@ -159,3 +159,4 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 ## Columnas compactas (para que se lea el nombre de la obra)
 - En computadora las columnas son angostas: etapas con nombre corto (`CORTAS`: "Proyecto", "Presupuesto"), "OT" en vez de "Oficina Técnica" (se guarda el nombre completo; escribir "OT" también vale), título "Lleva" y la etiqueta de campus sin la palabra "Campus". Fecha objetivo y Responsable se ven completos. En celular queda como antes.
 - El usuario descartó un cartel flotante al pasar el mouse: no agregarlo.
+- El usuario quiere ver **todo el Inicio sin bajar**: desde 1000 px de ancho los cuatro bloques van en una sola fila, y con ventanas bajas (hasta 780 px de alto) se achica el encabezado. Cualquier cosa que se agregue arriba o en los bloques tiene que seguir entrando.
