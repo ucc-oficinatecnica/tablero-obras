@@ -469,6 +469,15 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 .cps.llena .cp-f:nth-child(n+3){display:flex}
 .cps.llena .cp-prox{flex:1 1 0;min-height:0;flex-wrap:wrap;overflow:hidden;align-content:flex-start}
 .cps .cp-tags{margin-top:auto}
+/* En computadora, todo se alinea con las cuatro columnas de los campus: Obras y Prioridad comparten la primera */
+@media (min-width:1201px){
+.stats{--col:calc((100% - 36px) / 4);grid-template-columns:calc((var(--col) - 12px) * .46) calc((var(--col) - 12px) * .54) var(--col) var(--col) var(--col)}
+.stats .c-total{order:1}.stats .c-prio{order:2}.stats .c-env{order:3}.stats .c-etapa{order:4}.stats .c-lleva{order:5}
+.stats .card{padding-inline:12px}
+.stats .c-etapa>.hbs{column-gap:8px}.stats .c-etapa .hb{grid-template-columns:minmax(0,1fr) 16px 16px;gap:4px;font-size:10.5px}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.filters #q{grid-column:1/4}.filters #revBtn{grid-column:4}
+}
 /* ---- Seguimiento de etapas ---- */
 .tk{flex:none;font:700 10.5px/1.3 var(--f-body);font-variant-numeric:tabular-nums;border-radius:999px;padding:2px 8px;border:1px solid transparent;white-space:nowrap;cursor:default}
 .tk.ok,.tkc.ok{background:var(--obra-soft);color:var(--obra)}
@@ -1056,8 +1065,8 @@ function renderStats(){
   const pct=Math.round(nOT/tl*100);
   document.getElementById("stats").innerHTML=`
     <div class="card c-total"><h3>Obras</h3><div class="big">${act.length}</div><div class="sub">${nDest?`<span class="dsub">★ ${nDest} ${nDest>1?"destacadas":"destacada"}</span>`:""}${nGes?`<span class="gsub">◆ ${nGes} ${nGes>1?"importantes":"importante"}</span>`:""}${nDest||nGes?"":"en curso"}</div></div>
-    <div class="card"><h3>${ordBtn("env","Envergadura")}</h3><div class="bubs">${bubbles}</div>${sinEnv?`<button type="button" class="lg-mini" ${pressed("env","__none")}>${sinEnv} sin definir</button>`:""}</div>
-    <div class="card"><h3>${ordBtn("pr","Prioridad")}</h3><div class="cols3">${cols}</div>${sinPr?`<button type="button" class="lg-mini" ${pressed("pr","__none")}>${sinPr} sin definir</button>`:""}</div>
+    <div class="card c-env"><h3>${ordBtn("env","Envergadura")}</h3><div class="bubs">${bubbles}</div>${sinEnv?`<button type="button" class="lg-mini" ${pressed("env","__none")}>${sinEnv} sin definir</button>`:""}</div>
+    <div class="card c-prio"><h3>${ordBtn("pr","Prioridad")}</h3><div class="cols3">${cols}</div>${sinPr?`<button type="button" class="lg-mini" ${pressed("pr","__none")}>${sinPr} sin definir</button>`:""}</div>
     <div class="card c-etapa"><h3>${ordBtn("est","Etapa")}</h3><div class="hbs">${hbars}</div>${sinEt?`<button type="button" class="lg-mini" ${pressed("est","__none")}>${sinEt} sin etapa</button>`:""}</div>
     <div class="card c-lleva"><h3>${ordBtn("lleva","Quién lo lleva")}</h3><div class="dn-w"><div class="dn" style="background:conic-gradient(var(--accent) 0 ${aOT}deg,var(--ot) ${aOT}deg ${aOT+aEs}deg,var(--surface-2) ${aOT+aEs}deg 360deg)"><span><b>${pct}%</b><small>OT</small></span></div>
       <div class="lgs">${item("lleva",OT,"Oficina Técnica",nOT,"var(--accent)")}${item("lleva","__estudio","Estudios",nEs,"var(--ot)")}${sinLl?item("lleva","__none","Sin definir",sinLl,none):""}</div></div></div>`;

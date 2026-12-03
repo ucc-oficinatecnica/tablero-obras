@@ -166,3 +166,6 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - Cada día muestra **los nombres** de las obras con Fecha objetivo (hasta 2 y "+N más"; en celular solo el número). Al tocar el día, el detalle de abajo lista todas con su campus y la pantalla baja sola hasta él. El usuario no quería ver "Límite 1" sin saber de qué obra era. En el detalle, cada obra se puede tocar: cierra el calendario y abre su campus con el detalle desplegado y resaltado (`irAObra`).
 - Tocar una obra en "Próximas fechas" lleva a su detalle (`data-ircp` → `irAObra`); tocar el resto del bloque abre el campus.
 - "Limpiar filtros" y el contador "N de N obras" quedaron ocultos (el usuario pidió sacarlos). Los filtros se sacan con la ✕ de cada cartel arriba de la lista.
+
+## Estructura de cuatro columnas (más de 1200 px)
+- Tarjetas de arriba, buscador y botón de revisión se alinean con las cuatro columnas de los campus: columna 1 = Obras + Prioridad, 2 = Envergadura, 3 = Etapa, 4 = Quién lo lleva; el buscador ocupa 3 columnas y "Revisión" la cuarta. El usuario quiere **los mismos gráficos**, solo acomodados.
