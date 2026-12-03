@@ -252,6 +252,8 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 /* Inicio de un vistazo: en pantallas anchas los cuatro campus van en una fila, y si la ventana es baja se aprieta el encabezado */
 @media (min-width:1000px){.cps{grid-template-columns:repeat(4,minmax(0,1fr))}main:has(>.cps){padding-bottom:12px}.cps .cp-n{font-size:15px}.cps .sm{padding-inline:2px}}
 @media (min-width:1000px) and (max-height:780px){header.top{padding-block:12px 8px;gap:12px}.brand{padding-bottom:10px}.cps .cp{min-height:0;gap:8px;padding:12px}}
+.cps.llena .cp-sem{flex:1}.cps.llena .sm{display:flex;flex-direction:column;justify-content:center;align-items:center}
+.cps.llena .sm b{font-size:30px}.cps.llena .sm small{font-size:12px}.cps.llena .cp-big{font-size:60px}.cps.llena .cp-n{font-size:18px}.cps.llena .cp-top{font-size:13px}
 .sede h2{font-family:var(--f-display);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;margin:0 0 6px;display:flex;align-items:baseline;gap:10px}
 .sede h2 small{font-family:var(--f-body);font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);font-size:11px}
 .tbl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -1326,6 +1328,15 @@ function plazoBloque(o){
   const rest=diasEntre(hoyS(),a.limite);
   return {k:rest<0?"late":rest<=AVISO_DIAS?"near":"ok",rest};
 }
+// En computadora los bloques del Inicio se estiran hasta el borde de abajo de la ventana (con un tope)
+function llenarInicio(){
+  const c=document.querySelector(".cps"); if(!c) return;
+  c.classList.remove("llena"); c.style.height="";
+  if(innerWidth<1000) return;
+  const libre=Math.min(520,innerHeight-(c.getBoundingClientRect().top+scrollY)-28);
+  if(libre>c.offsetHeight+30){c.classList.add("llena"); c.style.height=libre+"px";}
+}
+addEventListener("resize",llenarInicio); addEventListener("load",llenarInicio); if(document.fonts) document.fonts.ready.then(llenarInicio);
 function homeHtml(){
   const live=LIVE();
   const card=s=>{
@@ -1361,7 +1372,7 @@ function renderList(){
   renderQuien();
   const rb=document.getElementById("revBtn"); rb.setAttribute("aria-pressed",revision); rb.textContent=revision?"Revisión: prendida":"Revisión: apagada";
   const vista=[state.sede,state.todas,state.quien].join("|"); if(vista!==fueraVista){fueraVista=vista; fueraOpen={};}
-  if(!state.sede&&!state.todas&&noFilter){ renderChips(); main.innerHTML=(revision?`<div class="rv-top">Revisión prendida: entrá a un campus o elegí un responsable para tildar las obras.</div>`:"")+homeHtml(); return; }
+  if(!state.sede&&!state.todas&&noFilter){ renderChips(); main.innerHTML=(revision?`<div class="rv-top">Revisión prendida: entrá a un campus o elegí un responsable para tildar las obras.</div>`:"")+homeHtml(); requestAnimationFrame(llenarInicio); return; }
   // Con la revisión prendida, las tildadas salen de la lista principal y van juntas al final
   const pend=revision?act.filter(o=>!asg(o).revisada):act, hechas=revision?sortItems(act.filter(o=>asg(o).revisada).sort(porNombre)):[];
   const dest=sortItems(pend.filter(o=>asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porNombre));
