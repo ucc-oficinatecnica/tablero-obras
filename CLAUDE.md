@@ -81,7 +81,7 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - **Ya no hay sección "Obras borradas"** (el usuario pidió sacarla). El campo `borrada` sigue en la base y las obras borradas siguen ocultas; solo se quitó la lista para restaurarlas.
 
 ## Inicio por campus
-- La página abre en "Inicio": cuatro bloques de color, uno por campus (`homeHtml`, colores `CAMP_COL`), con total de obras, semáforo (en término / por vencer / demoradas), la obra más demorada o el próximo vencimiento, y ★ ◆. Al tocar uno se abre su lista (`state.sede`) con el botón "← Todos los campus". Pestañas: Inicio, Todas y una por campus (`state.todas` marca "Todas"). Si hay búsqueda o filtros en Inicio, se muestra la lista en vez de los bloques. Siempre se arranca en Inicio.
+- La página abre en "Inicio": cuatro bloques de color, uno por campus (`homeHtml`, colores `CAMP_COL`), con total de obras, semáforo (en término / por vencer / demoradas), una lista "Próximas fechas" (`proximas`: obras con Fecha objetivo, vencidas primero; llena el alto libre; **sin las de Post-Venta**, que el usuario considera secundarias, aunque siguen contando en los círculos) y ★ ◆. Al tocar uno se abre su lista (`state.sede`) con el botón "← Todos los campus". Pestañas: Inicio, Todas y una por campus (`state.todas` marca "Todas"). Si hay búsqueda o filtros en Inicio, se muestra la lista en vez de los bloques. Siempre se arranca en Inicio.
 
 ## Obras destacadas (estrella)
 - Cada obra tiene una estrella junto al nombre (campo `destacada` en `asignaciones/<id>`, booleano; `fix()` lo conserva: no lo saques de ahí). Se marca y se saca tocando la estrella.
@@ -160,3 +160,4 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - En computadora las columnas son angostas: etapas con nombre corto (`CORTAS`: "Proyecto", "Presupuesto"), "OT" en vez de "Oficina Técnica" (se guarda el nombre completo; escribir "OT" también vale), título "Lleva" y la etiqueta de campus sin la palabra "Campus". Fecha objetivo y Responsable se ven completos. En celular queda como antes.
 - El usuario descartó un cartel flotante al pasar el mouse: no agregarlo.
 - El usuario quiere ver **todo el Inicio sin bajar**: desde 1000 px de ancho los cuatro bloques van en una sola fila, y con ventanas bajas (hasta 780 px de alto) se achica el encabezado. Cualquier cosa que se agregue arriba o en los bloques tiene que seguir entrando. Además los bloques se estiran para ocupar el alto libre de la ventana (`llenarInicio`, clase `llena`, tope 520 px).
+- Semáforo de los bloques en **círculos**, letra moderada y la **misma estructura en los cuatro** (el usuario encontró la letra muy grande y no quiso rectángulos altos).
