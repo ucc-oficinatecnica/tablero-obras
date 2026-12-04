@@ -194,3 +194,7 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 ## Obra sin responsable
 
 Si el casillero Responsable está vacío muestra "Sin asignar" en rojo suave. Es solo el `placeholder` (con CSS `:placeholder-shown`): no se guarda ningún dato.
+
+## Nombre de la etapa "Sin comenzar"
+
+La etapa que se guarda como `"Pendiente"` se muestra como **Sin comenzar** (función `etNom`). No cambiar el valor guardado ni las claves de `ESTADOS`: los datos ya cargados usan "Pendiente".

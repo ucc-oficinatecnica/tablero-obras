@@ -22,7 +22,7 @@
   --f-display:"Montserrat", "Helvetica Neue", Arial, sans-serif;
   --f-body:"Montserrat", "Segoe UI", Arial, sans-serif;
   --r:10px; --total-bg:#002C55; --plan:#00A4EB;
-  --e1b:#b3261e; --e1f:#ffffff; --e2b:#d4edbc; --e2f:#1e5a1e; --e3b:#ffcfc9; --e3f:#8a1c12; --e4b:#11734b; --e4f:#ffffff; --e5b:#bfe1f6; --e5f:#0b4f7c; --e6b:#0a53a8; --e6f:#ffffff; --e7b:#ffe5a0; --e7f:#6b4a00; --e8b:#4b5459; --e8f:#ffffff; --e9b:#e4d7f5; --e9f:#4b2a7a; --e10b:#cfe4e6; --e10f:#154750;
+  --e1b:#d9640a; --e1f:#ffffff; --e2b:#d4edbc; --e2f:#1e5a1e; --e3b:#ffcfc9; --e3f:#8a1c12; --e4b:#11734b; --e4f:#ffffff; --e5b:#bfe1f6; --e5f:#0b4f7c; --e6b:#0a53a8; --e6f:#ffffff; --e7b:#ffe5a0; --e7f:#6b4a00; --e8b:#4b5459; --e8f:#ffffff; --e9b:#e4d7f5; --e9f:#4b2a7a; --e10b:#cfe4e6; --e10f:#154750;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0a1626; --surface:#102238; --surface-2:#17304c; --line:#26405e;
@@ -31,7 +31,7 @@
   --martin:#ff8a7a; --martin-soft:#3a1f1c;
   --ot:#8fb0ff; --ot-soft:#1c2540;
   --warn:#f0c35a; --warn-soft:#3a2f12;
-  --p:#7bcf9c; --m:#f0b950; --g:#ff8e72; --total-bg:#0b4a85; --plan:#00A4EB; --e1b:#c9382f; --e1f:#ffffff; --e2b:#2c4a22; --e2f:#bfe6a8; --e3b:#4d2420; --e3f:#ffb4aa; --e4b:#1c8a5c; --e4f:#ffffff; --e5b:#173c56; --e5f:#a8d8f7; --e6b:#2f6fc4; --e6f:#ffffff; --e7b:#4a3c12; --e7f:#ffdf8a; --e8b:#79838a; --e8f:#ffffff; --e9b:#3a2a52; --e9f:#d9c4f7; --e10b:#1f3d44; --e10f:#a9d9e2; color-scheme:dark}}
+  --p:#7bcf9c; --m:#f0b950; --g:#ff8e72; --total-bg:#0b4a85; --plan:#00A4EB; --e1b:#d9640a; --e1f:#ffffff; --e2b:#2c4a22; --e2f:#bfe6a8; --e3b:#4d2420; --e3f:#ffb4aa; --e4b:#1c8a5c; --e4f:#ffffff; --e5b:#173c56; --e5f:#a8d8f7; --e6b:#2f6fc4; --e6f:#ffffff; --e7b:#4a3c12; --e7f:#ffdf8a; --e8b:#79838a; --e8f:#ffffff; --e9b:#3a2a52; --e9f:#d9c4f7; --e10b:#1f3d44; --e10f:#a9d9e2; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0a1626; --surface:#102238; --surface-2:#17304c; --line:#26405e;
   --fg:#e8eff7; --muted:#9db0c6; --accent:#4cc3f5; --accent-soft:#12324d;
@@ -39,7 +39,7 @@
   --martin:#ff8a7a; --martin-soft:#3a1f1c;
   --ot:#8fb0ff; --ot-soft:#1c2540;
   --warn:#f0c35a; --warn-soft:#3a2f12;
-  --p:#7bcf9c; --m:#f0b950; --g:#ff8e72; --total-bg:#0b4a85; --plan:#00A4EB; --e1b:#c9382f; --e1f:#ffffff; --e2b:#2c4a22; --e2f:#bfe6a8; --e3b:#4d2420; --e3f:#ffb4aa; --e4b:#1c8a5c; --e4f:#ffffff; --e5b:#173c56; --e5f:#a8d8f7; --e6b:#2f6fc4; --e6f:#ffffff; --e7b:#4a3c12; --e7f:#ffdf8a; --e8b:#79838a; --e8f:#ffffff; --e9b:#3a2a52; --e9f:#d9c4f7; --e10b:#1f3d44; --e10f:#a9d9e2; color-scheme:dark}
+  --p:#7bcf9c; --m:#f0b950; --g:#ff8e72; --total-bg:#0b4a85; --plan:#00A4EB; --e1b:#d9640a; --e1f:#ffffff; --e2b:#2c4a22; --e2f:#bfe6a8; --e3b:#4d2420; --e3f:#ffb4aa; --e4b:#1c8a5c; --e4f:#ffffff; --e5b:#173c56; --e5f:#a8d8f7; --e6b:#2f6fc4; --e6f:#ffffff; --e7b:#4a3c12; --e7f:#ffdf8a; --e8b:#79838a; --e8f:#ffffff; --e9b:#3a2a52; --e9f:#d9c4f7; --e10b:#1f3d44; --e10f:#a9d9e2; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:12.5px;line-height:1.5}
@@ -860,7 +860,10 @@ const eVar=e=>"var(--e"+(ECOL[e]||8)+"b)", eFg=e=>"var(--e"+(ECOL[e]||8)+"f)";
 const eFuerte=e=>[1,4,6,8].includes(ECOL[e]||8)?{bg:eVar(e),fg:eFg(e)}:{bg:eFg(e),fg:eVar(e)};
 const eClaro=e=>[1,4,6,8].includes(ECOL[e]||8)?{bg:"color-mix(in srgb,"+eVar(e)+" 22%,var(--surface))",bd:"color-mix(in srgb,"+eVar(e)+" 50%,var(--surface))"}:{bg:eVar(e),bd:"color-mix(in srgb,"+eFg(e)+" 35%,transparent)"};
 const ECORTA={"Proyecto / Planificación":"Proyecto","Presupuestación / Adjudicación":"Presupuesto"};
-const etCorta=e=>ECORTA[e]||e;
+// Nombre que se muestra; el valor guardado sigue siendo "Pendiente"
+const NOMBRE_ETAPA={"Pendiente":"Sin comenzar"};
+const etNom=e=>NOMBRE_ETAPA[e]||e;
+const etCorta=e=>ECORTA[e]||etNom(e);
 // Reglas de conteo: con plazo (semáforo), solo cuentan días, o no cuentan
 const CON_PLAZO=["Proyecto / Planificación","Presupuestación / Adjudicación","Ejecución","Post-Venta"];
 const SOLO_DIAS=["Pendiente","En stand by"];
@@ -885,12 +888,12 @@ function plazo(o){
   if(e==="Terminada") return {k:"done",inicio:op&&op.e===e?op.i:"",txt:op&&op.e===e?"Terminada el "+fmtYmd(op.i):"Terminada"};
   if(!op||op.e!==e) return {k:"nodate",txt:"Falta la fecha de inicio de la etapa"};
   const dias=Math.max(0,diasEntre(op.i,hoyS()));
-  if(SOLO_DIAS.includes(e)) return {k:"days",dias,inicio:op.i,txt:"Lleva "+dias+" "+(dias===1?"día":"días")+" en "+e+" (desde el "+fmtYmd(op.i)+")"};
+  if(SOLO_DIAS.includes(e)) return {k:"days",dias,inicio:op.i,txt:"Lleva "+dias+" "+(dias===1?"día":"días")+" en "+etNom(e)+" (desde el "+fmtYmd(op.i)+")"};
   const pt=teoDe(a,e), hoy=hoyS(), limVenc=!!a.limite&&diasEntre(a.limite,hoy)>0;
   const pv=pt?diasEntre(pt.i,pt.f)+1:prevOf(a,e);
   const fin=pt?pt.f:(pv?addDias(op.i,pv):"");
   const rest=pt?diasEntre(hoy,pt.f):(pv?pv-dias:0);
-  const cab=e+" desde el "+fmtL(op.i)+": lleva "+nDias(dias)+". ";
+  const cab=etNom(e)+" desde el "+fmtL(op.i)+": lleva "+nDias(dias)+". ";
   if(!pv&&!limVenc) return {k:"free",dias,inicio:op.i,aviso:PZ_TXT.free,txt:cab+PZ_TXT.free};
   let k=!pv?"ok":(rest<0?"late":(rest<=Math.max(2,Math.ceil(pv*0.2))?"near":"ok"));
   let aviso;
@@ -1089,7 +1092,7 @@ function renderStats(){
   const cols=prs.map(([p,k])=>`<button type="button" class="colb ${k?"":"zero"}" ${pressed("pr",p)}><b>${k}</b><span class="colb-t"><i style="height:${Math.max(4,Math.round(k/maxP*100))}%;background:${prCol[p]}"></i></span><span class="colb-l">${p}</span></button>`).join("");
   // Etapa: barras horizontales
   const maxEt=Math.max(1,...ets.map(x=>x[1]));
-  const hbars=ets.map(([e,k,c])=>`<button type="button" class="hb ${k?"":"zero"}" ${pressed("est",e)}><span class="hb-l">${e}</span><span class="hb-t"><i style="width:${k?Math.max(3,Math.round(k/maxEt*100)):0}%;background:${c}"></i></span><b>${k}</b></button>`).join("");
+  const hbars=ets.map(([e,k,c])=>`<button type="button" class="hb ${k?"":"zero"}" ${pressed("est",e)}><span class="hb-l">${etNom(e)}</span><span class="hb-t"><i style="width:${k?Math.max(3,Math.round(k/maxEt*100)):0}%;background:${c}"></i></span><b>${k}</b></button>`).join("");
   // Quién lo lleva: dona
   const tl=nOT+nEs+sinLl||1, aOT=nOT/tl*360, aEs=nEs/tl*360;
   const pct=Math.round(nOT/tl*100);
@@ -1102,7 +1105,7 @@ function renderStats(){
       <div class="lgs">${item("lleva",OT,"Oficina Técnica",nOT,"var(--accent)")}${item("lleva","__estudio","Estudios",nEs,"var(--ot)")}${sinLl?item("lleva","__none","Sin definir",sinLl,none):""}</div></div></div>`;
 }
 const CHIP_LBL={pr:"Prioridad",est:"Etapa",lleva:"Quién lo lleva",env:"Envergadura",resp:"Responsable",quien:"Obras de",plazo:"Plazo"};
-function chipVal(f,v){if(f==="plazo") return {ok:"En término",near:"Próxima a vencer",late:"Demorada",sin:"Sin fecha o sin previsto"}[v]||v; if(v==="__none") return "sin definir"; if(v==="__estudio") return "Estudios externos"; return v;}
+function chipVal(f,v){if(f==="plazo") return {ok:"En término",near:"Próxima a vencer",late:"Demorada",sin:"Sin fecha o sin previsto"}[v]||v; if(v==="__none") return "sin definir"; if(v==="__estudio") return "Estudios externos"; return etNom(v);}
 function renderChips(){
   const el=document.getElementById("chips"); const out=[];
   ["quien","pr","est","lleva","env","resp","plazo"].forEach(f=>{if(state[f]) out.push(`<button type="button" class="chip" data-unset="${f}">${CHIP_LBL[f]}: <b>${esc(chipVal(f,state[f]))}</b> <span aria-hidden="true">✕</span></button>`);});
@@ -1150,7 +1153,7 @@ let segTab={}, limModo={};
 function seguimientoHtml(o,a){
   const id=o.id, dis=canWrite?"":"disabled", e=a.estado, hoy=hoyS(), tab=segTab[id]||"real";
   const chip=x=>`<span class="tkp-e" style="background:${eVar(x)};color:${eFg(x)}">${esc(etCorta(x))}</span>`;
-  const sel=(attrs,val,lbl)=>`<select class="tkp-s" ${attrs} ${dis} aria-label="${lbl||"Etapa"}">${ESTADOS.map(x=>`<option ${x===val?"selected":""}>${esc(x)}</option>`).join("")}</select>`;
+  const sel=(attrs,val,lbl)=>`<select class="tkp-s" ${attrs} ${dis} aria-label="${lbl||"Etapa"}">${ESTADOS.map(x=>`<option value="${esc(x)}" ${x===val?"selected":""}>${esc(etNom(x))}</option>`).join("")}</select>`;
   const dIn=(attrs,val,lbl)=>`<input type="date" ${attrs} value="${val||""}" ${dis} aria-label="${lbl}">`;
   const nIn=(attrs,val,lbl,ph)=>`<input type="number" min="1" max="3650" step="1" ${attrs} value="${val===""||val==null?"":val}" ${ph?`placeholder="${ph}"`:""} ${dis} aria-label="${lbl}">`;
   const campo=(lbl,html)=>`<div class="sg-f"><span class="sg-fl">${lbl}</span>${html}</div>`;
@@ -1192,7 +1195,7 @@ function seguimientoHtml(o,a){
     const rrows=h.map((q,k)=>({q,k})).filter(({q})=>q.f).reverse().map(({q,k})=>{
       const c=plazoCerrada(a,q), cu=cuenta(q.e);
       const est=CON_PLAZO.includes(q.e)?`<span class="tkc ${c.k}">${c.k==="ok"?"En término":c.k==="late"?"Demorada: +"+nDias(c.dur-c.pv):"Sin plazo"}</span>`:"";
-      return `<div class="tkp-r">${sel(`id="hs-${id}-${k}" data-id="${id}" data-hk="${k}" data-hf="e"`,q.e)}${dIn(`id="hi-${id}-${k}" data-id="${id}" data-hk="${k}" data-hf="i"`,q.i,"Desde, "+esc(q.e))}${dIn(`id="hf-${id}-${k}" data-id="${id}" data-hk="${k}" data-hf="f"`,q.f,"Hasta, "+esc(q.e))}<span>${cu?`<b>${c.dur}</b> ${c.dur===1?"día":"días"}`:"no cuenta"}</span><span class="tkp-ex">${est}<button type="button" class="act" data-hdel="${id}:${k}" ${dis} aria-label="Quitar este período">Quitar</button></span></div>`;
+      return `<div class="tkp-r">${sel(`id="hs-${id}-${k}" data-id="${id}" data-hk="${k}" data-hf="e"`,q.e)}${dIn(`id="hi-${id}-${k}" data-id="${id}" data-hk="${k}" data-hf="i"`,q.i,"Desde, "+esc(etNom(q.e)))}${dIn(`id="hf-${id}-${k}" data-id="${id}" data-hk="${k}" data-hf="f"`,q.f,"Hasta, "+esc(etNom(q.e)))}<span>${cu?`<b>${c.dur}</b> ${c.dur===1?"día":"días"}`:"no cuenta"}</span><span class="tkp-ex">${est}<button type="button" class="act" data-hdel="${id}:${k}" ${dis} aria-label="Quitar este período">Quitar</button></span></div>`;
     }).join("");
     const hist=rrows?`<div class="sg-card"><div class="sg-h">Etapas anteriores</div><div class="tkp-tbl"><div class="tkp-th"><span>Etapa</span><span>Desde</span><span>Hasta</span><span>Días</span><span></span></div>${rrows}</div></div>`:"";
     real=`<div class="sg-card"><div class="sg-h">Etapa actual</div><div class="sg-fields">${campos}</div>${nota}${h.length?`<div><button type="button" class="act" data-hadd="${id}" ${dis}>+ Agregar una etapa que ya pasó</button></div>`:""}</div>${hist}`;
@@ -1219,7 +1222,7 @@ function barsHtml(a){
   (a.teo||[]).forEach(t=>{
     const x=dIdx(t.i,false), y=Math.min(NDAYS-1,dIdx(t.f,true));
     if(x>=NDAYS||y<x) return;
-    out+=`<i class="g-teo" style="left:${x*CW}px;width:${(y-x+1)*CW}px;background:${eClaro(t.e).bg};border-color:${eClaro(t.e).bd}" title="${esc("Desarrollo previsto · "+t.e+": "+fmtYmd(t.i)+" → "+fmtYmd(t.f)+" ("+(diasEntre(t.i,t.f)+1)+" d)")}"></i>`;
+    out+=`<i class="g-teo" style="left:${x*CW}px;width:${(y-x+1)*CW}px;background:${eClaro(t.e).bg};border-color:${eClaro(t.e).bd}" title="${esc("Desarrollo previsto · "+etNom(t.e)+": "+fmtYmd(t.i)+" → "+fmtYmd(t.f)+" ("+(diasEntre(t.i,t.f)+1)+" d)")}"></i>`;
   });
   // carril de arriba: lo real
   (a.hist||[]).forEach(en=>{
@@ -1230,7 +1233,7 @@ function barsHtml(a){
     const x=dIdx(en.i,false), y=Math.min(NDAYS-1,dIdx(fin,true));
     if(x>=NDAYS||y<x) return;
     const dias=Math.max(0,diasEntre(en.i,en.f||hoy)), pt=CON_PLAZO.includes(en.e)?teoDe(a,en.e):null, pv=CON_PLAZO.includes(en.e)?planDur(a,en.e):0;
-    const ttl=`Desarrollo real · ${en.e}: ${fmtYmd(en.i)} → ${en.f?fmtYmd(en.f):"hoy"} · ${dias} d`+(pv?` (previsto ${pv} d)`:"");
+    const ttl=`Desarrollo real · ${etNom(en.e)}: ${fmtYmd(en.i)} → ${en.f?fmtYmd(en.f):"hoy"} · ${dias} d`+(pv?` (previsto ${pv} d)`:"");
     const w=(y-x+1)*CW;
     out+=`<i class="g-bar" style="left:${x*CW}px;width:${w}px;background:${eFuerte(en.e).bg};color:${eFuerte(en.e).fg}" title="${esc(ttl)}">${w>=70?esc(etCorta(en.e))+(en.e==="Terminada"?"":" "+dias+" d"):""}</i>`;
     if(pv&&(abierta||dias>pv)){
@@ -1247,7 +1250,7 @@ function barsHtml(a){
   return out;
 }function legendHtml(){
   const et=["Pendiente","Proyecto / Planificación","Presupuestación / Adjudicación","Ejecución","Post-Venta","Terminada","En stand by"];
-  return `<div class="plg"><span class="plg-t">Etapas</span>${et.map(e=>`<span class="plg-i"><i style="background:${eVar(e)}"></i>${esc(e)}</span>`).join("")}<span class="plg-i"><i class="fl" style="background:${eVar("Programada")}"></i>Programada (finalización prevista)</span><span class="plg-t">Carriles</span><span class="plg-i"><i class="re"></i>Arriba: desarrollo real</span><span class="plg-i"><i class="te"></i>Abajo: desarrollo previsto</span><span class="plg-i"><i class="ov"></i>Demora sobre lo previsto</span><span class="plg-i"><i class="lm"></i>Fin previsto</span></div>`;
+  return `<div class="plg"><span class="plg-t">Etapas</span>${et.map(e=>`<span class="plg-i"><i style="background:${eVar(e)}"></i>${esc(etNom(e))}</span>`).join("")}<span class="plg-i"><i class="fl" style="background:${eVar("Programada")}"></i>Programada (finalización prevista)</span><span class="plg-t">Carriles</span><span class="plg-i"><i class="re"></i>Arriba: desarrollo real</span><span class="plg-i"><i class="te"></i>Abajo: desarrollo previsto</span><span class="plg-i"><i class="ov"></i>Demora sobre lo previsto</span><span class="plg-i"><i class="lm"></i>Fin previsto</span></div>`;
 }let pzOpen=false, pzConfirm=false;
 function renderPlazoFilter(){
   const sel=document.getElementById("fPlazo"); if(!sel) return;
@@ -1263,7 +1266,7 @@ function renderPlazos(){
   p.innerHTML=`<div class="pz-h">Duración general de cada etapa</div>
     <p class="pz-n">Cuántos días dura cada etapa, para todas las obras. Sirve para armar los planes y para el semáforo cuando una obra no tiene plan. Para cambiarlo en una obra en particular, tocá su contador (o la flecha ▸) y escribí otro número en "Cuántos días dura cada etapa". Una etapa figura <b>próxima a vencer</b> cuando le queda el 20% de su plazo o menos, y <b>demorada</b> cuando lo superó.</p>
     <div class="pz-g">${ETAPAS_PLAZO.map((e,i)=>`<label class="pz-i"><span class="tkp-e" style="background:${eVar(e)};color:${eFg(e)}">${esc(etCorta(e))}</span><input type="number" min="1" max="3650" step="1" id="pz-${i}" data-id="pz" data-pz="${esc(e)}" value="${DEFPREV[e]||""}" placeholder="días" ${dis} aria-label="Duración prevista de ${esc(e)} en días"> <span>días</span></label>`).join("")}</div>
-    <p class="pz-n"><b>Cómo se cuenta cada etapa:</b> Pendiente y En stand by solo cuentan los días que llevan ahí. Programada no cuenta días: se le pone la fecha para la que está programada. Suspendida y Mantenimiento no cuentan nada. Terminada marca la fecha de fin. Las obras Suspendidas, En stand by y en Mantenimiento no entran en el contador de obras: se muestran aparte, debajo de las sedes.</p>
+    <p class="pz-n"><b>Cómo se cuenta cada etapa:</b> Sin comenzar y En stand by solo cuentan los días que llevan ahí. Programada no cuenta días: se le pone la fecha para la que está programada. Suspendida y Mantenimiento no cuentan nada. Terminada marca la fecha de fin. Las obras Suspendidas, En stand by y en Mantenimiento no entran en el contador de obras: se muestran aparte, debajo de las sedes.</p>
     ${sinFecha?(pzConfirm
       ?`<div class="pz-a"><span class="warn-t">¿Usar hoy (${fmtYmd(hoyS())}) como inicio de la etapa actual en ${sinFecha} ${sinFecha===1?"obra":"obras"}?</span><button type="button" class="act pri" data-pzgo ${dis}>Sí, usar hoy</button><button type="button" class="act" data-pzno>Cancelar</button></div>`
       :`<div class="pz-a"><span>Hay <b>${sinFecha}</b> ${sinFecha===1?"obra":"obras"} con etapa pero sin fecha de inicio, así que todavía no cuentan días.</span><button type="button" class="act" data-pzask ${dis}>Usar hoy como inicio en todas</button></div>`):""}`;
@@ -1308,7 +1311,7 @@ const casillaRev=(o,a)=>!revision||FUERA.includes(a.estado)?"":`<button type="bu
 // Columnas compactas en computadora: etapas con nombre corto y "OT" por Oficina Técnica (se guarda el nombre completo)
 const CORTAS={"Proyecto / Planificación":"Proyecto","Presupuestación / Adjudicación":"Presupuesto"};
 const compacto=()=>innerWidth>760;
-const etiqueta=x=>compacto()&&CORTAS[x]||x;
+const etiqueta=x=>compacto()&&CORTAS[x]||etNom(x);
 matchMedia("(max-width:760px)").addEventListener("change",()=>renderList());
 function row(o,showSede){
   const a=asg(o);
@@ -1735,7 +1738,7 @@ document.getElementById("fPlazo").addEventListener("change",e=>{state.plazo=e.ta
 document.getElementById("clear").addEventListener("click",()=>{Object.assign(state,{sede:"",q:"",resp:"",quien:"",lleva:"",env:"",sh:"",est:"",pr:"",plazo:"",sortPr:false,orden:""}); syncFilterInputs(); saveFilters(); renderAll();});
 function syncFilterInputs(){document.getElementById("q").value=state.q; document.getElementById("fLleva").value=state.lleva; document.getElementById("fEnv").value=state.env; document.getElementById("fEst").value=state.est; document.getElementById("fPr").value=state.pr; document.getElementById("fPlazo").value=state.plazo||""; document.getElementById("sortPr").setAttribute("aria-pressed",!!state.sortPr);}
 
-document.getElementById("fEst").innerHTML=`<option value="">Estado / Etapa: todos</option>`+ESTADOS.map(x=>`<option>${x}</option>`).join("")+`<option value="__none">Sin estado</option>`;
+document.getElementById("fEst").innerHTML=`<option value="">Estado / Etapa: todos</option>`+ESTADOS.map(x=>`<option value="${x}">${etNom(x)}</option>`).join("")+`<option value="__none">Sin estado</option>`;
 syncFilterInputs();
 renderAll();
 
