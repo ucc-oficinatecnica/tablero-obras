@@ -434,6 +434,9 @@ main{padding-block:10px 60px;display:grid;gap:18px}
   .c-resp{grid-column:2/4}
   .detail{padding-left:13px}
 }
+/* Obra sin responsable: "Sin asignar" en rojo suave (es el placeholder, no se guarda nada) */
+.row .c-resp input:placeholder-shown{background:color-mix(in srgb,var(--martin) 4%,var(--bg));border-color:color-mix(in srgb,var(--martin) 18%,var(--line))}
+.row .c-resp input:placeholder-shown::placeholder{color:var(--martin);opacity:.6;font-weight:500}
 /* Columna Fin previsto (campo `limite`) */
 @media (min-width:761px){.hdr,.row{grid-template-columns:minmax(0,1fr) 72px 124px 118px 84px 140px 26px;gap:8px}.row select,.row .c-lleva input,.row .c-resp input,.row .c-fecha input{padding-inline:5px}.hdr>span{white-space:nowrap}}
 .c-fecha{min-width:0}
@@ -1334,7 +1337,7 @@ function row(o,showSede){
       <div class="c-est${marcasEtapa(a)}">${iconosEtapa(a)}${sel("es","estado",ESTADOS,a.estado,"Estado / Etapa","Estado")}${planOpen?`<span class="lanes" aria-hidden="true"><b>Real</b><b>Previsto</b></span>`:""}</div>
       ${celdaFecha(o,a)}
       <div class="c-lleva"><input id="l-${o.id}" list="lleva-list" data-id="${o.id}" data-f="lleva" value="${esc(compacto()&&a.lleva===OT?"OT":a.lleva)}" title="${esc(a.lleva||"Quién lo lleva")}" placeholder="${compacto()?"—":"Oficina Técnica o estudio"}" aria-label="Quién lleva ${esc(nom(o))}" ${canWrite?"":"disabled"}></div>
-      <div class="c-resp"><input id="r-${o.id}" list="people" data-id="${o.id}" data-f="responsable" value="${esc(a.responsable)}" placeholder="Responsable" aria-label="Responsable de ${esc(nom(o))}" ${canWrite?"":"disabled"}></div>
+      <div class="c-resp"><input id="r-${o.id}" list="people" data-id="${o.id}" data-f="responsable" value="${esc(a.responsable)}" placeholder="Sin asignar" aria-label="Responsable de ${esc(nom(o))}" ${canWrite?"":"disabled"}></div>
       <span class="c-chev"><button class="chev" type="button" data-toggle="${o.id}" aria-expanded="${isOpen}" aria-label="Ver comentarios">▸</button></span>
       ${planOpen?`<div class="gt" style="width:2580px;background-image:${PLAN_BG}">${barsHtml(a)}${TODAY_IDX>=0?`<i class="g-today" style="left:${TODAY_IDX*CW+CW/2}px"></i>`:""}</div>`:""}
     </div>

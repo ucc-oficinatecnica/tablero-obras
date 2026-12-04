@@ -190,3 +190,7 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 ## Código de obra
 
 - Cada obra tiene un casillero "Código" entre el rombo y el nombre (campo `codigo` en `asignaciones`). Las obras nuevas lo reciben solo (`proximoCodigo`: UNI / URB / CEN / RCU + el siguiente al más grande de ese campus; se guarda en `obras/<id>.codigo`); en las demás se escribe a mano, y siempre se puede corregir. El buscador también lo encuentra.
+
+## Obra sin responsable
+
+Si el casillero Responsable está vacío muestra "Sin asignar" en rojo suave. Es solo el `placeholder` (con CSS `:placeholder-shown`): no se guarda ningún dato.
