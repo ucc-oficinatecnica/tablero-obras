@@ -335,7 +335,7 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 .cm-ta{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:12px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical}
 .c-est.dem{position:relative}
 .c-est.dem select{border:2px solid #c0291b}
-.reloj{position:absolute;right:-8px;top:-8px;z-index:1;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#c0291b;border:1.5px solid #c0291b;pointer-events:none}
+.reloj{position:absolute;right:-8px;top:-8px;z-index:1;display:grid;place-items:center;width:20px;height:20px;font-size:11px;line-height:1;border-radius:50%;background:#fff;color:#c0291b;border:1.5px solid #c0291b;pointer-events:none}
 #main.plan .c-est .reloj{right:60px;top:calc(50% - 21px)}
 .c-est.esp{position:relative}
 .c-est.esp select{border:2px dashed #c76a00}
@@ -373,7 +373,7 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 .addf{display:flex;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid var(--line);background:var(--surface)}
 .addf input{flex:1 1 auto;max-width:520px;min-width:0;font:inherit;font-size:12.5px;color:var(--fg);background:transparent;border:1px dashed var(--line);border-radius:6px;padding:5px 8px}
 .addf input:focus{border-style:solid;border-color:var(--accent);background:var(--bg);outline:none}
-.row select option{background:var(--surface);color:var(--fg)}
+.row select option,.row select optgroup{background:var(--surface);color:var(--fg)}
 .item.no .main-cell,.item.no .c-lleva,.item.no .c-resp{opacity:.45}
 .item.no .nmin{text-decoration:line-through;text-decoration-color:var(--muted)}
 .item.fu .main-cell,.item.fu .c-lleva,.item.fu .c-resp{opacity:.75}
@@ -1292,11 +1292,13 @@ function entrada(obra,k,cabeza,texto){
 
 // Aviso manual de demora: la obra sigue en su etapa, con borde rojo y reloj. No aplica a las que están fuera del conteo
 const puedeDemora=a=>!!a.estado&&!FUERA.includes(a.estado);
-const RELOJ=`<span class="reloj" role="img" aria-label="Demorada" title="Demorada"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>`;
+const RELOJ=`<span class="reloj" role="img" aria-label="Demorada" title="Demorada"><span aria-hidden="true">⏰</span></span>`;
 // Aviso "en espera": la pelota está del otro lado. Naranja y línea punteada, para no confundirlo con la demora
-const ARENA=`<span class="reloj arena" role="img" aria-label="En espera" title="En espera (la pelota está del otro lado)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></svg></span>`;
+const ARENA=`<span class="reloj arena" role="img" aria-label="En espera" title="En espera (la pelota está del otro lado)"><span aria-hidden="true">⏳</span></span>`;
 const marcasEtapa=a=>!puedeDemora(a)?"":(a.demorada?" dem":"")+(a.espera?" esp":"");
 const iconosEtapa=a=>!puedeDemora(a)?"":(a.demorada?RELOJ:"")+(a.espera?ARENA:"");
+// Marcas de demora y "en espera": se eligen desde el mismo menú de Estado / Etapa
+const avisosEtapa=a=>!puedeDemora(a)?"":`<optgroup label="Avisos"><option value="__demorada">${a.demorada?"✕ Quitar aviso de demora":"⏰ Marcar como demorada"}</option><option value="__espera">${a.espera?"✕ Quitar en espera":"⏳ Marcar en espera"}</option></optgroup>`;
 const vencida=a=>!!a.limite&&a.estado!=="Terminada"&&diasEntre(a.limite,hoyS())>0;
 function celdaFecha(o,a){
   return `<div class="c-fecha ${vencida(a)?"past":a.limite?"":"sin"}"><span class="lbl-f">Fin previsto</span><input type="date" id="fo-${o.id}" data-id="${o.id}" data-lim value="${esc(a.limite)}" aria-label="Fin previsto de ${esc(nom(o))}" title="${vencida(a)?"La finalización prevista ya pasó":"Fin previsto"}" ${canWrite?"":"disabled"}></div>`;
@@ -1329,7 +1331,7 @@ function row(o,showSede){
     return html?`<div class="cm nota"><span class="tag">Nota</span><div class="ents">${html}</div></div>`:"";
   }).join("");
   const isOpen=open.has(o.id);
-  const sel=(cls,f,opts,v,ph,lbl)=>`<select class="${cls} ${v?"":"empty"}" id="${f}-${o.id}" data-id="${o.id}" data-f="${f}" data-v="${esc(v)}" aria-label="${lbl} de ${esc(nom(o))}" ${canWrite?"":"disabled"}><option value="">${ph}</option>${opts.map(x=>`<option value="${esc(x)}" ${x===v?"selected":""}>${etiqueta(x)}</option>`).join("")}</select>`;
+  const sel=(cls,f,opts,v,ph,lbl)=>`<select class="${cls} ${v?"":"empty"}" id="${f}-${o.id}" data-id="${o.id}" data-f="${f}" data-v="${esc(v)}" aria-label="${lbl} de ${esc(nom(o))}" ${canWrite?"":"disabled"}><option value="">${ph}</option>${opts.map(x=>`<option value="${esc(x)}" ${x===v?"selected":""}>${etiqueta(x)}</option>`).join("")}${f==="estado"?avisosEtapa(a):""}</select>`;
   const sgOpen=planOpen&&openSg.has(o.id);
   return `<div class="item ${done?"done":""} ${isOpen?"open":""} ${sgOpen?"sgopen":""} ${a.estado==="Suspendida"?"no":FUERA.includes(a.estado)?"fu":""}" id="o-${o.id}">
     <div class="row">
@@ -1352,7 +1354,7 @@ function row(o,showSede){
       <div class="saved" id="s-${o.id}"></div>
       ${canWrite?(editing===o.id?`<form class="acts renf" data-ren="${o.id}"><input id="rn-${o.id}" data-id="${o.id}" class="rnin" value="${esc(nom(o))}" aria-label="Nuevo nombre"><button type="submit" class="act pri">Guardar nombre</button><button type="button" class="act" data-cancel>Cancelar</button></form>`
         :confirmDel===o.id?`<div class="acts"><span class="warn-t">¿Borrar esta obra de la lista?</span><button type="button" class="act danger" data-dodel="${o.id}">Sí, borrar</button><button type="button" class="act" data-cancel>Cancelar</button></div>`
-        :`<div class="acts">${puedeDemora(a)?`<button type="button" class="act" data-demora="${o.id}" aria-pressed="${a.demorada}">${a.demorada?"Quitar aviso de demora":"Marcar como demorada"}</button>`:""}${puedeDemora(a)?`<button type="button" class="act" data-espera="${o.id}" aria-pressed="${a.espera}">${a.espera?"Quitar en espera":"Marcar en espera"}</button>`:""}<button type="button" class="act" data-nueva="${o.id}" aria-pressed="${esNueva(o,a)}">${esNueva(o,a)?"Quitar etiqueta Nuevo":"Marcar como nueva"}</button><button type="button" class="act" data-askdel="${o.id}">Borrar obra</button></div>`):""}
+        :`<div class="acts"><button type="button" class="act" data-nueva="${o.id}" aria-pressed="${esNueva(o,a)}">${esNueva(o,a)?"Quitar etiqueta Nuevo":"Marcar como nueva"}</button><button type="button" class="act" data-askdel="${o.id}">Borrar obra</button></div>`):""}
     </div>
   </div>`;
 }
@@ -1606,10 +1608,6 @@ document.addEventListener("click",e=>{
   if(rvr){ if(rvr.dataset.rvr==="si"&&canWrite) todasRevisadas().forEach(o=>save(o.id,{revisada:false})); revConfirm=rvr.dataset.rvr==="ask"; renderList(); return;}
   const nu=e.target.closest("[data-nueva]");
   if(nu){const id=nu.dataset.nueva, o=OBRAS.find(x=>x.id===id); if(o&&canWrite){save(id,{nueva:esNueva(o,asg(o))?"no":hoyS()}); renderList();} return;}
-  const es=e.target.closest("[data-espera]");
-  if(es){const id=es.dataset.espera, o=OBRAS.find(x=>x.id===id); if(o&&canWrite){save(id,{espera:!asg(o).espera}); renderList();} return;}
-  const dm=e.target.closest("[data-demora]");
-  if(dm){const id=dm.dataset.demora, o=OBRAS.find(x=>x.id===id); if(o&&canWrite){save(id,{demorada:!asg(o).demorada}); renderList();} return;}
   const star=e.target.closest(".st[data-star]");
   if(star){const id=star.dataset.star, o=OBRAS.find(x=>x.id===id); if(o&&canWrite){const on=!asg(o).destacada; save(id,on?{destacada:true,gestionar:false}:{destacada:false}); renderList();} return;}
   const ed=e.target.closest(".ed");
@@ -1706,6 +1704,7 @@ document.addEventListener("change",e=>{
   if(i.matches("[data-lim]")){if(i.value&&i.value<"2000") return; setLimite(i.dataset.id,i.value); return;}
   if(i.matches("[data-inicioplan]")){inicioPlan[i.dataset.inicioplan]=i.value; setTimeout(refreshFromStore,0); return;}
   if(i.matches("[data-pz]")){const m={...DEFPREV}, n=parseInt(i.value,10); if(n>0&&n<=3650) m[i.dataset.pz]=n; else delete m[i.dataset.pz]; setDefaults(m); return;}
+  if(i.matches(".row select")&&i.value.startsWith("__")){const id=i.dataset.id, k=i.value.slice(2), o=OBRAS.find(x=>x.id===id); i.value=i.dataset.v; if(o&&canWrite){save(id,{[k]:!asg(o)[k]}); renderList();} return;}
   if(i.matches(".row select")){const v=i.value; i.dataset.v=v; i.classList.toggle("empty",!v); if(i.dataset.f==="estado") cambiarEtapa(i.dataset.id,v); else save(i.dataset.id,{[i.dataset.f]:v}); if(i.dataset.f==="estado"){renderAll();} return;}
   if(i.matches(".nmin")){const o=OBRAS.find(x=>x.id===i.dataset.id), v=i.value.trim(); save(o.id,{nombre:(!v||v===o.nombre)?"":v.slice(0,200)}); if(!v) i.value=o.nombre; return;}
   if(i.matches(".row input")){let v=i.value.trim(); if(i.dataset.f==="lleva"&&/^ot$/i.test(v)) v=OT; save(i.dataset.id,{[i.dataset.f]:v}); if(i.dataset.f==="responsable") renderRespFilter();}

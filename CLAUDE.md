@@ -134,7 +134,7 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - La búsqueda todavía mira el texto original de los comentarios fijos.
 
 ## Aviso manual de demora
-- En el detalle de una obra (▸), el botón **"Marcar como demorada"** pone un borde rojo y un reloj en la casilla de Etapa, sin cambiar la etapa (campo `demorada` en `asignaciones/<id>`; `fix()` lo conserva). Se saca con "Quitar aviso de demora".
+- En el menú de **Estado / Etapa** de la lista (grupo "Avisos"), **"Marcar como demorada"** pone un borde rojo y un reloj en la casilla de Etapa, sin cambiar la etapa (campo `demorada` en `asignaciones/<id>`; `fix()` lo conserva). Se saca con "Quitar aviso de demora".
 - No se muestra en obras sin etapa ni en las que están fuera del conteo. Es independiente del semáforo automático por fechas y no cambia los números de "demoradas" de los bloques de campus.
 
 ## Columna "Fin previsto"
@@ -143,7 +143,7 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - En Planificación, además de la línea, aparece la etiqueta "Objetivo d/m" en el carril de abajo (previsto), clase `g-obj`.
 
 ## Aviso "En espera"
-- Igual que el de demora, pero para cuando **la pelota está del otro lado**: botón "Marcar en espera" en el detalle, borde naranja punteado y reloj de arena (campo `espera`; `fix()` lo conserva). No es la etapa "En stand by".
+- Igual que el de demora (mismo menú de Estado / Etapa), pero para cuando **la pelota está del otro lado**: "Marcar en espera", borde naranja punteado y reloj de arena (campo `espera`; `fix()` lo conserva). No es la etapa "En stand by".
 - Pueden estar los dos a la vez: se ven los dos íconos y el borde queda rojo.
 
 ## Modo revisión
