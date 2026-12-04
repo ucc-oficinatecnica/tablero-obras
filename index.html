@@ -55,6 +55,12 @@ h1{font-family:var(--f-display);font-weight:900;font-size:clamp(22px,3.6vw,32px)
 .brand-t .eyebrow{line-height:1;margin-top:calc(2.5px - .1585em)}
 .brand-t h1{line-height:1;margin:0 0 calc(2.7px - .1415em)}
 .brand-t .eyebrow,.brand-t h1{white-space:nowrap}
+/* Diseño elegido por el usuario: departamento arriba y título debajo, los dos en mayúsculas y sin negrita fuerte */
+.brand-t .eyebrow{text-transform:uppercase;letter-spacing:.02em;font-weight:500}
+.brand-t h1{font-weight:700;letter-spacing:.04em}
+/* Etiqueta y título juntos, centrados respecto del logo (no quiere el hueco en el medio) */
+.brand-t{justify-content:center;gap:6px}
+.brand-t .eyebrow,.brand-t h1{margin:0}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:11.5px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
@@ -205,6 +211,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tb{display:grid;gap:10px;position:relative}
 /* Botones por responsable: al costado de la lista si hay lugar; si no, en fila debajo del buscador */
 .quien{display:flex;flex-wrap:wrap;gap:6px}
+/* Volver al Inicio: arriba de los nombres; en el propio Inicio no hace falta */
+.quien button.q-inicio{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);white-space:nowrap}
+body:has(main>.cps) .quien button.q-inicio{display:none}
+.filters .top-inicio{display:none}
+/* Pantalla ancha: Inicio va en la columna de la derecha, a la altura del buscador */
+@media (min-width:1440px){.filters{position:relative}.quien button.q-inicio{display:none}.filters .top-inicio{display:block;position:absolute;left:100%;top:0;bottom:0;width:120px;margin-left:8px;font:700 13px/1 var(--f-body);background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);border-radius:10px;white-space:nowrap;cursor:pointer}body:has(main>.cps) .filters .top-inicio{display:none}}
 .quien button{font:700 13px/1 var(--f-body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 16px;cursor:pointer}
 .quien button:hover{border-color:var(--accent)}
 .quien button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
@@ -237,7 +249,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .cp-t.gst{background:var(--gst-bg,#e3efff);color:var(--gst-fg,#1d4f91)}
 .cp-t.late{background:#fde8e5;color:#b3261e}
 .cp-t.near{background:#fff1d6;color:#8a5a00}
-.back{margin:0 0 10px;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:999px;padding:6px 12px;font:600 12px var(--f-body);cursor:pointer}
 @media(max-width:560px){.cps{grid-template-columns:1fr}.cp{min-height:0}}
 .tab[aria-selected="true"] em{color:var(--surface);opacity:.8}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -333,14 +344,6 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 .cm.nota .dt{color:var(--muted);font-size:11px}
 .ndel{font:600 10.5px var(--f-body);color:var(--muted);background:none;border:0;padding:0 4px;cursor:pointer;text-decoration:underline}
 .cm-ta{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:12px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical}
-.c-est.dem{position:relative}
-.c-est.dem select{border:2px solid #c0291b}
-.reloj{position:absolute;right:-8px;top:-8px;z-index:1;display:grid;place-items:center;width:20px;height:20px;font-size:11px;line-height:1;border-radius:50%;background:#fff;color:#c0291b;border:1.5px solid #c0291b;pointer-events:none}
-#main.plan .c-est .reloj{right:60px;top:calc(50% - 21px)}
-.c-est.esp{position:relative}
-.reloj.arena{color:#a45500;border-color:#c76a00}
-.reloj+.reloj.arena{right:14px}
-#main.plan .c-est .reloj+.reloj.arena{right:82px}
 .cm-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;white-space:normal}
 .nform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:760px}
 .nform select{flex:0 0 92px}
@@ -371,7 +374,7 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 .addf{display:flex;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid var(--line);background:var(--surface)}
 .addf input{flex:1 1 auto;max-width:520px;min-width:0;font:inherit;font-size:12.5px;color:var(--fg);background:transparent;border:1px dashed var(--line);border-radius:6px;padding:5px 8px}
 .addf input:focus{border-style:solid;border-color:var(--accent);background:var(--bg);outline:none}
-.row select option,.row select optgroup{background:var(--surface);color:var(--fg)}
+.row select option{background:var(--surface);color:var(--fg)}
 .item.no .main-cell,.item.no .c-lleva,.item.no .c-resp{opacity:.45}
 .item.no .nmin{text-decoration:line-through;text-decoration-color:var(--muted)}
 .item.fu .main-cell,.item.fu .c-lleva,.item.fu .c-resp{opacity:.75}
@@ -507,7 +510,10 @@ main:has(>.cr){padding-bottom:24px}
 .stats .c-etapa>.hbs{column-gap:8px}.stats .c-etapa .hb{grid-template-columns:minmax(0,1fr) 16px 16px;gap:4px;font-size:10.5px}
 .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .filters #q{grid-column:1/4}.filters #revBtn{grid-column:4}
+/* En el Inicio no va el botón de Revisión: el buscador ocupa todo el ancho */
+body:has(main>.cps) .filters #q{grid-column:1/-1}
 }
+body:has(main>.cps) #revBtn{display:none}
 /* ---- Seguimiento de etapas ---- */
 .tk{flex:none;font:700 10.5px/1.3 var(--f-body);font-variant-numeric:tabular-nums;border-radius:999px;padding:2px 8px;border:1px solid transparent;white-space:nowrap;cursor:default}
 .tk.ok,.tkc.ok{background:var(--obra-soft);color:var(--obra)}
@@ -740,6 +746,7 @@ button.tk:hover{box-shadow:0 0 0 2px var(--accent-soft),0 0 0 3px var(--accent)}
       <button class="sortbtn" id="revBtn" type="button" aria-pressed="false">Revisión: apagada</button>
       <button hidden class="clear" id="clear" type="button">Limpiar filtros</button>
       <span hidden class="count" id="count"></span>
+      <button type="button" class="top-inicio" id="topInicio" data-home title="Volver al Inicio">⌂ Inicio</button>
     </div>
     <div class="chips" id="chips" hidden>
     </div>
@@ -1067,7 +1074,7 @@ function matches(o){
 const RESPONSABLES=["Agus","Fla","Vico","Vicky","Gabi"];
 function estaEtiquetado(texto,persona){return norm(texto).split(/[^a-z0-9]+/).includes(norm(persona));}
 function renderQuien(){
-  document.getElementById("quien").innerHTML=RESPONSABLES.map(p=>`<button type="button" data-quien="${p}" aria-pressed="${state.quien===p}" title="${state.quien===p?"Volver a ver todo":"Ver las obras de "+p}">${p}</button>`).join("");
+  document.getElementById("quien").innerHTML=`<button type="button" class="q-inicio" data-home title="Volver al Inicio">⌂ Inicio</button>`+RESPONSABLES.map(p=>`<button type="button" data-quien="${p}" aria-pressed="${state.quien===p}" title="${state.quien===p?"Volver a ver todo":"Ver las obras de "+p}">${p}</button>`).join("");
 }
 
 const ordBtn=(k,t)=>`<button type="button" class="ord" data-ord="${k}" aria-pressed="${state.orden===k}" title="${state.orden===k?"Volver al orden de antes":"Ordenar la lista por "+t.toLowerCase()}">${t}</button>`;
@@ -1290,15 +1297,6 @@ function entrada(obra,k,cabeza,texto){
   return `<div class="ent">${cabeza}${puede?` ${btn("edit","Editar")}${btn("ask","Borrar")}`:""}<br>${esc(t)}</div>`;
 }
 
-// Aviso manual de demora: la obra sigue en su etapa, con borde rojo y reloj. No aplica a las que están fuera del conteo
-const puedeDemora=a=>!!a.estado&&!FUERA.includes(a.estado);
-const RELOJ=`<span class="reloj" role="img" aria-label="Demorada" title="Demorada"><span aria-hidden="true">⏰</span></span>`;
-// Aviso "en espera": la pelota está del otro lado. Naranja y línea punteada, para no confundirlo con la demora
-const ARENA=`<span class="reloj arena" role="img" aria-label="En espera" title="En espera (la pelota está del otro lado)"><span aria-hidden="true">⏳</span></span>`;
-const marcasEtapa=a=>!puedeDemora(a)?"":(a.demorada?" dem":"")+(a.espera?" esp":"");
-const iconosEtapa=a=>!puedeDemora(a)?"":(a.demorada?RELOJ:"")+(a.espera?ARENA:"");
-// Marcas de demora y "en espera": se eligen desde el mismo menú de Estado / Etapa
-const avisosEtapa=a=>!puedeDemora(a)?"":`<optgroup label="Avisos"><option value="__demorada">${a.demorada?"✕ Quitar aviso de demora":"⏰ Marcar como demorada"}</option><option value="__espera">${a.espera?"✕ Quitar en espera":"⏳ Marcar en espera"}</option></optgroup>`;
 const vencida=a=>!!a.limite&&a.estado!=="Terminada"&&diasEntre(a.limite,hoyS())>0;
 function celdaFecha(o,a){
   return `<div class="c-fecha ${vencida(a)?"past":a.limite?"":"sin"}"><span class="lbl-f">Fin previsto</span><input type="date" id="fo-${o.id}" data-id="${o.id}" data-lim value="${esc(a.limite)}" aria-label="Fin previsto de ${esc(nom(o))}" title="${vencida(a)?"La finalización prevista ya pasó":"Fin previsto"}" ${canWrite?"":"disabled"}></div>`;
@@ -1331,7 +1329,7 @@ function row(o,showSede){
     return html?`<div class="cm nota"><span class="tag">Nota</span><div class="ents">${html}</div></div>`:"";
   }).join("");
   const isOpen=open.has(o.id);
-  const sel=(cls,f,opts,v,ph,lbl)=>`<select class="${cls} ${v?"":"empty"}" id="${f}-${o.id}" data-id="${o.id}" data-f="${f}" data-v="${esc(v)}" aria-label="${lbl} de ${esc(nom(o))}" ${canWrite?"":"disabled"}><option value="">${ph}</option>${opts.map(x=>`<option value="${esc(x)}" ${x===v?"selected":""}>${etiqueta(x)}</option>`).join("")}${f==="estado"?avisosEtapa(a):""}</select>`;
+  const sel=(cls,f,opts,v,ph,lbl)=>`<select class="${cls} ${v?"":"empty"}" id="${f}-${o.id}" data-id="${o.id}" data-f="${f}" data-v="${esc(v)}" aria-label="${lbl} de ${esc(nom(o))}" ${canWrite?"":"disabled"}><option value="">${ph}</option>${opts.map(x=>`<option value="${esc(x)}" ${x===v?"selected":""}>${etiqueta(x)}</option>`).join("")}</select>`;
   const sgOpen=planOpen&&openSg.has(o.id);
   return `<div class="item ${done?"done":""} ${isOpen?"open":""} ${sgOpen?"sgopen":""} ${a.estado==="Suspendida"?"no":FUERA.includes(a.estado)?"fu":""}" id="o-${o.id}">
     <div class="row">
@@ -1339,7 +1337,7 @@ function row(o,showSede){
         <div class="nm">${casillaRev(o,a)}<button class="ed" type="button" data-ed="${o.id}" data-v="${a.envergadura}" title="Envergadura: ${a.envergadura||"sin definir"} (tocá para cambiar)" aria-label="Envergadura de ${esc(nom(o))}: ${a.envergadura||"sin definir"}" ${canWrite?"":"disabled"}>${a.envergadura?a.envergadura[0]:""}</button><button class="st${a.destacada?" on":""}" type="button" data-star="${o.id}" aria-pressed="${!!a.destacada}" title="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}" aria-label="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.destacada?"★":"☆"}</button><button class="rx${a.gestionar?" on":""}" type="button" data-rayo="${o.id}" aria-pressed="${!!a.gestionar}" title="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}" aria-label="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.gestionar?"◆":"◇"}</button><input class="cod" id="cd-${o.id}" data-id="${o.id}" data-f="codigo" value="${esc(a.codigo)}" maxlength="20" placeholder="Código" autocomplete="off" aria-label="Código de ${esc(nom(o))}" title="${esc(a.codigo||"Código de la obra")}" ${canWrite?"":"readonly"}><input class="nmin" id="nm-${o.id}" data-id="${o.id}" data-f="nombre" value="${esc(nom(o))}" aria-label="Nombre de la obra" title="Tocá para editar el nombre" ${canWrite?"":"readonly"}>${esNueva(o,a)?`<span class="nvo">Nuevo</span>`:""}${showSede&&!state.sede?`<span class="sd" title="${SEDE_LABEL[o.sede]}">${SEDE_LABEL[o.sede].replace(/^Campus /,"")}</span>`:""}${planOpen?`<button class="chev sgt" type="button" data-sgtoggle="${o.id}" aria-expanded="${sgOpen}" title="Ver seguimiento de etapas" aria-label="Seguimiento de etapas de ${esc(nom(o))}">▸</button>`:""}</div>
       </div>
       <div class="c-pr">${sel("pr","prioridad",PR,a.prioridad,"—","Prioridad")}</div>
-      <div class="c-est${marcasEtapa(a)}">${iconosEtapa(a)}${sel("es","estado",ESTADOS,a.estado,"Estado / Etapa","Estado")}${planOpen?`<span class="lanes" aria-hidden="true"><b>Real</b><b>Previsto</b></span>`:""}</div>
+      <div class="c-est">${sel("es","estado",ESTADOS,a.estado,"Estado / Etapa","Estado")}${planOpen?`<span class="lanes" aria-hidden="true"><b>Real</b><b>Previsto</b></span>`:""}</div>
       ${celdaFecha(o,a)}
       <div class="c-lleva"><input id="l-${o.id}" list="lleva-list" data-id="${o.id}" data-f="lleva" value="${esc(compacto()&&a.lleva===OT?"OT":a.lleva)}" title="${esc(a.lleva||"Quién lo lleva")}" placeholder="${compacto()?"—":"Oficina Técnica o estudio"}" aria-label="Quién lleva ${esc(nom(o))}" ${canWrite?"":"disabled"}></div>
       <div class="c-resp"><input id="r-${o.id}" list="people" data-id="${o.id}" data-f="responsable" value="${esc(a.responsable)}" placeholder="Sin asignar" aria-label="Responsable de ${esc(nom(o))}" ${canWrite?"":"disabled"}></div>
@@ -1488,11 +1486,11 @@ function renderList(){
   renderQuien();
   const rb=document.getElementById("revBtn"); rb.setAttribute("aria-pressed",revision); rb.textContent=revision?"Revisión: prendida":"Revisión: apagada";
   const vista=[state.sede,state.todas,state.quien].join("|"); if(vista!==fueraVista){fueraVista=vista; fueraOpen={};}
-  if(!state.sede&&!state.todas&&noFilter){ renderChips(); main.innerHTML=(revision?`<div class="rv-top">Revisión prendida: entrá a un campus o elegí un responsable para tildar las obras.</div>`:"")+homeHtml(); requestAnimationFrame(medirBarra); return; }
+  if(!state.sede&&!state.todas&&noFilter){ renderChips(); main.innerHTML=homeHtml(); requestAnimationFrame(medirBarra); return; }
   // Con la revisión prendida, las tildadas salen de la lista principal y van juntas al final
   const pend=revision?act.filter(o=>!asg(o).revisada):act, hechas=revision?sortItems(act.filter(o=>asg(o).revisada).sort(porCodigo)):[];
   const dest=sortItems(pend.filter(o=>asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porCodigo));
-  let html=state.sede?`<button type="button" class="back" data-home>← Todos los campus</button>`:"";
+  let html="";
   html+=dest.length?`<section class="sede dst"><h2>★ Obras destacadas <small>${dest.length} ${dest.length===1?"obra":"obras"}</small></h2><div class="tbl">${hdr()}${dest.map(o=>row(o,true)).join("")}</div></section>`:"";
   const ges=sortItems(pend.filter(o=>asg(o).gestionar&&!asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porCodigo));
   if(ges.length) html+=`<section class="sede gst"><h2>◆ Obras importantes <small>${ges.length} ${ges.length===1?"obra":"obras"}</small></h2><div class="tbl">${hdr()}${ges.map(o=>row(o,true)).join("")}</div></section>`;
@@ -1508,9 +1506,8 @@ function renderList(){
       <div class="tbl">${hdr()}${items.map(o=>row(o)).join("")}${addF}</div></section>${grupos}`;
   }).join("");
   if(revision){
-    const volver=state.sede?`<button type="button" class="back" data-home>← Todos los campus</button>`:"";
     const resumen=`<div class="rv-top">Falta revisar: <b>${pend.length}</b> · Revisadas: <b>${hechas.length}</b></div>`;
-    html=volver+resumen+html.slice(volver.length)+barraRevisadas(hechas);
+    html=resumen+html+barraRevisadas(hechas);
   }
   // Cronograma propio de la persona: solo sus obras, antes de los grupos cerrados (en Planificación ya está el calendario)
   if(state.quien&&!planOpen&&act.length){html+=cronogramaHtml(act)||`<p class="cr-no">Cronograma: ninguna de estas obras tiene un Fin previsto para mostrar.</p>`; requestAnimationFrame(medirBarra);}
@@ -1637,7 +1634,7 @@ document.addEventListener("click",e=>{
   const t=e.target.closest(".tab"); if(t){const v=t.dataset.sede; state.sede=v==="__home"?"":v; state.todas=v===""; saveFilters(); renderTabs(); renderList(); return;}
   const irc=e.target.closest("[data-ircp]"); if(irc){irAObra(irc.dataset.ircp); return;}
   const cp=e.target.closest("[data-camp]"); if(cp){state.sede=cp.dataset.camp; state.todas=false; saveFilters(); renderTabs(); renderList(); window.scrollTo({top:0,behavior:"smooth"}); return;}
-  if(e.target.closest("[data-home]")){state.sede=""; state.todas=false; saveFilters(); renderTabs(); renderList(); window.scrollTo({top:0,behavior:"smooth"}); return;}
+  if(e.target.closest("[data-home]")){Object.assign(state,{sede:"",todas:false,q:"",resp:"",quien:"",lleva:"",env:"",sh:"",est:"",pr:"",plazo:""}); syncFilterInputs(); saveFilters(); renderAll(); window.scrollTo({top:0,behavior:"smooth"}); return;}
   const b=e.target.closest(".seg button");
   if(b){const id=b.dataset.id,f=b.dataset.f,v=b.dataset.v; const cur=asg(OBRAS.find(x=>x.id===id))[f];
     const nv=cur===v?"":v; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===nv));
@@ -1707,7 +1704,6 @@ document.addEventListener("change",e=>{
   if(i.matches("[data-lim]")){if(i.value&&i.value<"2000") return; setLimite(i.dataset.id,i.value); return;}
   if(i.matches("[data-inicioplan]")){inicioPlan[i.dataset.inicioplan]=i.value; setTimeout(refreshFromStore,0); return;}
   if(i.matches("[data-pz]")){const m={...DEFPREV}, n=parseInt(i.value,10); if(n>0&&n<=3650) m[i.dataset.pz]=n; else delete m[i.dataset.pz]; setDefaults(m); return;}
-  if(i.matches(".row select")&&i.value.startsWith("__")){const id=i.dataset.id, k=i.value.slice(2), o=OBRAS.find(x=>x.id===id); i.value=i.dataset.v; if(o&&canWrite){save(id,{[k]:!asg(o)[k]}); renderList();} return;}
   if(i.matches(".row select")){const v=i.value; i.dataset.v=v; i.classList.toggle("empty",!v); if(i.dataset.f==="estado") cambiarEtapa(i.dataset.id,v); else save(i.dataset.id,{[i.dataset.f]:v}); if(i.dataset.f==="estado"){renderAll();} return;}
   if(i.matches(".nmin")){const o=OBRAS.find(x=>x.id===i.dataset.id), v=i.value.trim(); save(o.id,{nombre:(!v||v===o.nombre)?"":v.slice(0,200)}); if(!v) i.value=o.nombre; return;}
   if(i.matches(".row input")){let v=i.value.trim(); if(i.dataset.f==="lleva"&&/^ot$/i.test(v)) v=OT; save(i.dataset.id,{[i.dataset.f]:v}); if(i.dataset.f==="responsable") renderRespFilter();}
@@ -1798,7 +1794,7 @@ renderAll();
 
 
 <script>
-// Ajusta la etiqueta y el título para que terminen justo en el borde derecho de la tarjeta de Envergadura
+// Ajusta la etiqueta y el título para que no pasen del borde derecho de la tarjeta de Prioridad (primera columna)
 (function(){
   function fit(el,target,min,max){
     el.style.fontSize='';
@@ -1807,11 +1803,11 @@ renderAll();
     el.style.fontSize=Math.max(min,Math.min(max,fs*target/w)).toFixed(2)+'px';
   }
   function run(){
-    const e=document.querySelector('.eyebrow'), h=document.querySelector('h1'), b=document.querySelector('.brand-t'), c=document.querySelector('.stats > :nth-child(2)');
+    const e=document.querySelector('.eyebrow'), h=document.querySelector('h1'), b=document.querySelector('.brand-t'), c=document.querySelector('.stats .c-prio');
     if(!e||!h||!b||!c) return;
     if(innerWidth<=1200){e.style.fontSize='';h.style.fontSize='';return;}
     const target=c.getBoundingClientRect().right-b.getBoundingClientRect().left;
-    fit(e,target,9,14); fit(h,target,20,46);
+    fit(e,target,8,16); fit(h,target,18,46);   // las dos líneas terminan en el mismo borde
   }
   addEventListener('resize',run);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(run);
@@ -2388,7 +2384,8 @@ window.alinearPestanas=function(){
     if(innerWidth>=1440){
       const ancho=document.documentElement.clientWidth, izq=Math.min(ancho-110,...(vis.length?vis.map(t=>t.getBoundingClientRect().left):[ancho-120]));
       q.style.left=(izq-q.parentElement.getBoundingClientRect().left)+"px"; q.style.width=(ancho-izq)+"px"; q.style.marginLeft="0";
-    } else q.style.left=q.style.width=q.style.marginLeft="";
+      const ti=document.getElementById("topInicio"); if(ti){ti.style.left=(izq-ti.parentElement.getBoundingClientRect().left)+"px"; ti.style.width=(ancho-izq)+"px"; ti.style.marginLeft="0";}
+    } else {q.style.left=q.style.width=q.style.marginLeft=""; const ti=document.getElementById("topInicio"); if(ti) ti.style.left=ti.style.width=ti.style.marginLeft="";}
   }
 };
 addEventListener("resize",()=>window.alinearPestanas()); addEventListener("load",()=>window.alinearPestanas());

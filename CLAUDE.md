@@ -133,23 +133,19 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - No se toca el original: el cambio se guarda en `asignaciones/coms-<id de obra>`, campo `c`, como `{clave: {t: texto}}` o `{clave: {x: true}}` (clave = id del comentario, o `base-martin` / `base-ot`). Así no hizo falta cambiar `firestore.rules` y se puede recuperar lo borrado sacando esa entrada.
 - La búsqueda todavía mira el texto original de los comentarios fijos.
 
-## Aviso manual de demora
-- En el menú de **Estado / Etapa** de la lista (grupo "Avisos"), **"Marcar como demorada"** pone un borde rojo y un reloj en la casilla de Etapa, sin cambiar la etapa (campo `demorada` en `asignaciones/<id>`; `fix()` lo conserva). Se saca con "Quitar aviso de demora".
-- No se muestra en obras sin etapa ni en las que están fuera del conteo. Es independiente del semáforo automático por fechas y no cambia los números de "demoradas" de los bloques de campus.
-
 ## Columna "Fin previsto"
 - La lista tiene una columna **Fin previsto** editable en cada obra. Es **el mismo campo `limite`** que la "fecha límite" del panel de seguimiento (no hay dato nuevo): sirve para el semáforo, el Calendario y la línea roja.
 - Si la fecha pasó y la obra no terminó, se ve en rojo (`vencida`).
 - En Planificación, además de la línea, aparece la etiqueta "Objetivo d/m" en el carril de abajo (previsto), clase `g-obj`.
 
-## Aviso "En espera"
-- Igual que el de demora (mismo menú de Estado / Etapa), pero para cuando **la pelota está del otro lado**: "Marcar en espera", solo el reloj de arena ⏳ en la esquina, sin borde (pedido del usuario) (campo `espera`; `fix()` lo conserva). No es la etapa "En stand by".
-- Pueden estar los dos a la vez: se ven los dos íconos y el borde rojo de la demora.
+## Demorada y En espera (se sacaron)
+
+A pedido del usuario ya no se marca ni se muestra "Demorada" manual ni "En espera" (ensuciaban la lista). Los campos `demorada` y `espera` siguen en `fix()` para no perder lo que estaba cargado; no mostrarlos salvo que lo pidan.
 
 ## Modo revisión
-- Botón **"Revisión: apagada / prendida"** junto a "Limpiar filtros" (se recuerda en cada pantalla, `obras-revision`). Prendido: cada obra en curso tiene una casilla; las tildadas salen de la lista principal y van a **"✓ Revisadas"** al final. Apagado: la lista se ve como siempre.
+- Botón **"Revisión: apagada / prendida"** (solo dentro de un campus o de la vista de una persona; **en el Inicio no se muestra**, pedido del usuario) (se recuerda en cada pantalla, `obras-revision`). Prendido: cada obra en curso tiene una casilla; las tildadas salen de la lista principal y van a **"✓ Revisadas"** al final. Apagado: la lista se ve como siempre.
 - El tilde es compartido por el equipo (campo `revisada`; `fix()` lo conserva). **"Empezar de nuevo"** saca todos los tildes, preguntando antes. No cambia la etapa ni el conteo.
-- En Inicio los bloques de campus siguen igual, con un aviso para entrar a un campus o elegir responsable.
+- El Inicio no muestra nada de la revisión.
 
 ## Semáforo de los bloques de campus
 - `plazoBloque` en `index.html`: si la obra tiene **Fin previsto** (`limite`) manda esa fecha: pasada = demorada; faltan 7 días o menos (`AVISO_DIAS`) = por vencer; si no, en término. Sin finalización prevista se usa el plazo de la etapa (`plazo`). Las marcas manuales de demora y "En espera" no suman.
@@ -202,3 +198,13 @@ La etapa que se guarda como `"Pendiente"` se muestra como **Sin comenzar** (func
 ## Cronograma de cada persona
 
 En la vista de una persona (botones Agus, Fla, etc.) aparece `cronogramaHtml` solo con sus obras, debajo de las listas y antes de los grupos cerrados. Tocar una fila no saca de la vista. No se muestra con Planificación abierta.
+
+- En el Inicio ya no va el botón de Revisión: ahí el buscador ocupa las cuatro columnas.
+
+## Volver al Inicio
+
+Botón **"⌂ Inicio"**: en pantalla ancha (≥1440px) va en la columna de la derecha **a la altura del buscador** (`#topInicio`, lugar elegido por el usuario); en pantallas más chicas, primero entre los nombres (`.q-inicio`): limpia filtros y persona y vuelve a los cuatro campus. En el Inicio no se muestra. Reemplaza a la barra "← Todos los campus" (se sacó a pedido del usuario).
+
+## Tamaño del encabezado
+
+Pedido del usuario: la etiqueta "UCC · Departamento de Infraestructura Edilicia" y el título entran en la **primera columna** (borde derecho de la tarjeta Prioridad), en pantallas de más de 1200px. Diseño elegido: departamento arriba en un renglón, en mayúsculas (peso 500), y "TABLERO DE OBRAS" debajo en mayúsculas con peso 700 (no quiere la negrita 900 de antes).
