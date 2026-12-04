@@ -178,3 +178,7 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 ## Sin barra de desplazamiento
 
 - La página no muestra su barra (`html{scrollbar-width:none}`); se baja con rueda, touchpad o teclado. En el Inicio se apretó el espacio para que entre entero, también con Revisión prendida. Con la barra visible, `#quien` quedaba más ancho que la ventana y aparecía además una barra horizontal.
+
+## Cronograma del Inicio
+
+- `cronogramaHtml()` va debajo de los cuatro campus: todas las obras con Fecha objetivo (sin Post-Venta ni las de `FUERA`), por campus. Barra desde hoy hasta la fecha (no hay fecha de inicio cargada); vencidas con rombo rojo. Tocar una fila lleva a la obra (`irAObra`).

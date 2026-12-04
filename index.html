@@ -474,6 +474,31 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 @media (min-width:1000px){main:has(>.cps){gap:6px;padding-block:6px 2px}}
 @media (min-width:1000px) and (max-height:780px){.cps .cp-f{height:26px}}
+/* Cronograma debajo de los campus */
+.cr{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px 10px}
+.cr-cab,.cr-f{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr) 44px;column-gap:10px;align-items:center}
+.cr-cab{position:sticky;top:var(--tb,0px);z-index:2;background:var(--surface);border-bottom:1px solid var(--line);padding-top:6px}
+.cr-cab h2{margin:0;font:700 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cr-meses{position:relative;height:34px}
+.cr-mes{position:absolute;top:0;overflow:hidden;white-space:nowrap;text-align:center;font:700 11px var(--f-body);border-left:1px solid var(--line)}
+.cr-hoy{position:absolute;bottom:0;transform:translateX(-50%);background:#d32f2f;color:#fff;font:700 9.5px var(--f-body);border-radius:4px;padding:2px 5px;line-height:1.2}
+.cr-sede{align-self:flex-start;margin:8px 0 2px;color:#fff;font:700 11px var(--f-body);border-radius:4px;padding:2px 8px}
+.cr-f{width:100%;height:22px;flex:none;border:0;background:none;padding:0;color:var(--fg);font:500 12px var(--f-body);text-align:left;cursor:pointer}
+.cr-f:hover{background:var(--surface-2)}
+.cr-n{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cr-t{position:relative;align-self:stretch}
+.cr-t i{position:absolute}
+.cr-l{top:0;bottom:0;width:1px;background:var(--line)}
+.cr-h{top:0;bottom:0;width:2px;margin-left:-1px;background:#d32f2f}
+.cr-b{top:7px;height:8px;border-radius:4px}
+.cr-d{top:6px;width:10px;height:10px;margin-left:-5px;transform:rotate(45deg);background:#f2a900}
+.cr-f.tarde .cr-d{background:#d32f2f}
+.cr-f b{text-align:right;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cr-f.tarde b{color:#c0291b}
+.cr-f.cerca b{color:#9a6200}
+main:has(>.cr){padding-bottom:24px}
+@media (min-width:1000px){main:has(>.cr){padding-bottom:24px}}
+@media (max-width:760px){.cr{padding-inline:8px}.cr-cab,.cr-f{grid-template-columns:minmax(0,40%) minmax(0,1fr) 38px;column-gap:6px}.cr-mes{font-size:10px}}
 /* En computadora, todo se alinea con las cuatro columnas de los campus: Obras y Prioridad comparten la primera */
 @media (min-width:1201px){
 .stats{--col:calc((100% - 36px) / 4);grid-template-columns:calc((var(--col) - 12px) * .46) calc((var(--col) - 12px) * .54) var(--col) var(--col) var(--col)}
@@ -1370,6 +1395,7 @@ function plazoBloque(o){
 // En computadora los bloques del Inicio se estiran hasta el borde de abajo de la ventana (con un tope)
 function llenarInicio(){
   const c=document.querySelector(".cps"); if(!c) return;
+  const tb=document.querySelector(".toolbar"); if(tb) document.documentElement.style.setProperty("--tb",tb.offsetHeight+"px");
   c.classList.remove("llena"); c.style.height="";
   if(innerWidth<1000) return;
   const libre=Math.min(520,innerHeight-(c.getBoundingClientRect().top+scrollY)-28);
@@ -1392,6 +1418,33 @@ function irAObra(id){
   window.scrollTo({top:it.getBoundingClientRect().top+scrollY-(tb?tb.offsetHeight:0)-60,behavior:"smooth"});
   it.classList.add("ir"); setTimeout(()=>{const x=document.getElementById("o-"+id); if(x) x.classList.remove("ir");},3000);
 }
+// Cronograma del Inicio: todas las obras con Fecha objetivo (sin Post-Venta ni las que están fuera del conteo), por campus.
+// Cada barra va desde hoy hasta la fecha objetivo; las vencidas quedan solo con el rombo rojo a la izquierda de hoy.
+const MESES_LARGOS=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+function cronogramaHtml(live){
+  const l=live.filter(o=>asg(o).limite&&!isFuera(o)&&asg(o).estado!=="Post-Venta")
+    .sort((a,b)=>asg(a).limite<asg(b).limite?-1:asg(a).limite>asg(b).limite?1:porNombre(a,b));
+  if(!l.length) return "";
+  const hoy=hoyS(), primera=asg(l[0]).limite, ultima=asg(l[l.length-1]).limite;
+  const desde=pYmd(primera<hoy?primera:hoy), hasta=pYmd(ultima>hoy?ultima:hoy);
+  const ini=new Date(desde.getFullYear(),desde.getMonth(),1);
+  // al menos tres meses a la vista
+  const nMeses=Math.max(3,(hasta.getFullYear()-ini.getFullYear())*12+hasta.getMonth()-ini.getMonth()+1);
+  const meses=[...Array(nMeses)].map((_,i)=>new Date(ini.getFullYear(),ini.getMonth()+i,1));
+  const total=diasEntre(ymd(ini),ymd(new Date(ini.getFullYear(),ini.getMonth()+nMeses,1)));
+  const pos=f=>((diasEntre(ymd(ini),f)+.5)/total*100).toFixed(2);
+  const inicioMes=d=>(diasEntre(ymd(ini),ymd(d))/total*100).toFixed(2);
+  const anchoMes=d=>(new Date(d.getFullYear(),d.getMonth()+1,0).getDate()/total*100).toFixed(2);
+  const corto=nMeses>6||innerWidth<=760;
+  const lineas=meses.slice(1).map(d=>`<i class="cr-l" style="left:${inicioMes(d)}%"></i>`).join("")+`<i class="cr-h" style="left:${pos(hoy)}%"></i>`;
+  const fila=(o,col)=>{const f=asg(o).limite, r=diasEntre(hoy,f), d=pYmd(f), fecha=`${d.getDate()}/${d.getMonth()+1}`;
+    const barra=r<0?"":`<i class="cr-b" style="left:${pos(hoy)}%;width:${(pos(f)-pos(hoy)).toFixed(2)}%;background:${col}"></i>`;
+    return `<button type="button" class="cr-f${r<0?" tarde":r<=AVISO_DIAS?" cerca":""}" data-ircp="${o.id}" title="Ir a ${esc(nom(o))}"><span class="cr-n">${esc(nom(o))}</span><span class="cr-t">${lineas}${barra}<i class="cr-d" style="left:${pos(f)}%"></i></span><b>${fecha}</b></button>`;};
+  const grupos=SEDES.map(s=>{const g=l.filter(o=>o.sede===s); if(!g.length) return ""; const col=CAMP_COL[s]||"#0b5394";
+    return `<span class="cr-sede" style="background:${col}">${esc(SEDE_LABEL[s])}</span>${g.map(o=>fila(o,col)).join("")}`;}).join("");
+  const cab=meses.map(d=>`<span class="cr-mes" style="left:${inicioMes(d)}%;width:${anchoMes(d)}%">${corto?MESES[d.getMonth()]:MESES_LARGOS[d.getMonth()]}</span>`).join("");
+  return `<section class="cr" aria-label="Cronograma"><div class="cr-cab"><h2>Cronograma</h2><span class="cr-meses">${cab}<span class="cr-hoy" style="left:${pos(hoy)}%">Hoy</span></span></div>${grupos}</section>`;
+}
 function homeHtml(){
   const live=LIVE();
   const card=s=>{
@@ -1403,7 +1456,7 @@ function homeHtml(){
     const sem=(k,c,l)=>`<div class="sm ${c}"><b>${k}</b><small>${l}</small></div>`;
     return `<button type="button" class="cp" style="background:${CAMP_COL[s]||"#0b5394"}" data-camp="${esc(s)}"><span class="cp-n">${esc(SEDE_LABEL[s])}</span><span class="cp-big">${act.length}<small>${act.length===1?"obra en curso":"obras en curso"}</small></span><span class="cp-sem">${sem(ok.length,"ok","en término")}${sem(near.length,"nr","por vencer")}${sem(late.length,"lt","demoradas")}</span>${proximas(act)}<span class="cp-tags">${tags}</span></button>`;
   };
-  return `<div class="cps">${SEDES.map(card).join("")}</div>`;
+  return `<div class="cps">${SEDES.map(card).join("")}</div>${cronogramaHtml(live)}`;
 }
 // Sección final del modo revisión. "Empezar de nuevo" saca los tildes de todas las obras, preguntando antes
 const todasRevisadas=()=>LIVE().filter(o=>asg(o).revisada);
