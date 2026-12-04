@@ -143,8 +143,8 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - En Planificación, además de la línea, aparece la etiqueta "Objetivo d/m" en el carril de abajo (previsto), clase `g-obj`.
 
 ## Aviso "En espera"
-- Igual que el de demora (mismo menú de Estado / Etapa), pero para cuando **la pelota está del otro lado**: "Marcar en espera", borde naranja punteado y reloj de arena (campo `espera`; `fix()` lo conserva). No es la etapa "En stand by".
-- Pueden estar los dos a la vez: se ven los dos íconos y el borde queda rojo.
+- Igual que el de demora (mismo menú de Estado / Etapa), pero para cuando **la pelota está del otro lado**: "Marcar en espera", solo el reloj de arena ⏳ en la esquina, sin borde (pedido del usuario) (campo `espera`; `fix()` lo conserva). No es la etapa "En stand by".
+- Pueden estar los dos a la vez: se ven los dos íconos y el borde rojo de la demora.
 
 ## Modo revisión
 - Botón **"Revisión: apagada / prendida"** junto a "Limpiar filtros" (se recuerda en cada pantalla, `obras-revision`). Prendido: cada obra en curso tiene una casilla; las tildadas salen de la lista principal y van a **"✓ Revisadas"** al final. Apagado: la lista se ve como siempre.
