@@ -46,7 +46,7 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - Datos: cada obra (documento de `asignaciones/<id>` en Firestore) tiene `hist` (lista de períodos `{e: etapa, i: fecha inicio, f: fecha fin o null}`, el último abierto es la etapa actual), `prev` (duración prevista en días, por etapa, propia de esa obra) y `prog` (fecha para la que está programada, solo si la etapa es Programada).
 - Los plazos por defecto de cada etapa se guardan en el documento `asignaciones/config-plazos` (campo `prev`). Se usa ese documento y no una colección nueva porque las reglas de Firestore ya permiten escribir en `asignaciones`. No uses ids que empiecen y terminen con doble guion bajo: Firestore los reserva.
 - `fix()` en `index.html` filtra los campos de lo que lee de la base. Si agregás un campo nuevo a las obras, agregalo también ahí o se perderá al guardar.
-- Reglas por etapa (constantes `CON_PLAZO`, `SOLO_DIAS` en `index.html`): **Proyecto/Planificación, Presupuestación/Adjudicación, Ejecución y Post-Venta** cuentan días y tienen plazo con semáforo. **Pendiente y En stand by** solo cuentan los días que llevan ahí (sin plazo). **Programada** no cuenta: tiene una fecha objetivo (campo `prog`). **Suspendida** no cuenta ni muestra nada. **Terminada** marca la fecha de fin de la obra.
+- Reglas por etapa (constantes `CON_PLAZO`, `SOLO_DIAS` en `index.html`): **Proyecto/Planificación, Presupuestación/Adjudicación, Ejecución y Post-Venta** cuentan días y tienen plazo con semáforo. **Pendiente y En stand by** solo cuentan los días que llevan ahí (sin plazo). **Programada** no cuenta: tiene una finalización prevista (campo `prog`). **Suspendida** no cuenta ni muestra nada. **Terminada** marca la fecha de fin de la obra.
 - Cómo se cuenta: días corridos desde la fecha de inicio. Estado del plazo: **en término**, **próxima a vencer** (le queda el 20% del plazo o menos, mínimo 2 días) y **demorada** (superó lo previsto). Sin duración prevista solo se cuentan días.
 - Todo se puede corregir a mano en el detalle de la obra: la fecha de inicio, los días que lleva (se ajustan entre sí), y las fechas de inicio y fin de las etapas anteriores (quedan pegadas: el fin de una es el inicio de la siguiente).
 - Las obras que ya tenían etapa antes de esta función no tienen fecha de inicio: aparecen como "sin fecha" hasta que alguien la cargue en el detalle de la obra, o use "Usar hoy como inicio en todas" en el panel "Plazos por etapa".
@@ -137,8 +137,8 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - En el detalle de una obra (▸), el botón **"Marcar como demorada"** pone un borde rojo y un reloj en la casilla de Etapa, sin cambiar la etapa (campo `demorada` en `asignaciones/<id>`; `fix()` lo conserva). Se saca con "Quitar aviso de demora".
 - No se muestra en obras sin etapa ni en las que están fuera del conteo. Es independiente del semáforo automático por fechas y no cambia los números de "demoradas" de los bloques de campus.
 
-## Columna "Fecha objetivo"
-- La lista tiene una columna **Fecha objetivo** editable en cada obra. Es **el mismo campo `limite`** que la "fecha límite" del panel de seguimiento (no hay dato nuevo): sirve para el semáforo, el Calendario y la línea roja.
+## Columna "Fin previsto"
+- La lista tiene una columna **Fin previsto** editable en cada obra. Es **el mismo campo `limite`** que la "fecha límite" del panel de seguimiento (no hay dato nuevo): sirve para el semáforo, el Calendario y la línea roja.
 - Si la fecha pasó y la obra no terminó, se ve en rojo (`vencida`).
 - En Planificación, además de la línea, aparece la etiqueta "Objetivo d/m" en el carril de abajo (previsto), clase `g-obj`.
 
@@ -152,18 +152,18 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 - En Inicio los bloques de campus siguen igual, con un aviso para entrar a un campus o elegir responsable.
 
 ## Semáforo de los bloques de campus
-- `plazoBloque` en `index.html`: si la obra tiene **Fecha objetivo** (`limite`) manda esa fecha: pasada = demorada; faltan 7 días o menos (`AVISO_DIAS`) = por vencer; si no, en término. Sin fecha objetivo se usa el plazo de la etapa (`plazo`). Las marcas manuales de demora y "En espera" no suman.
+- `plazoBloque` en `index.html`: si la obra tiene **Fin previsto** (`limite`) manda esa fecha: pasada = demorada; faltan 7 días o menos (`AVISO_DIAS`) = por vencer; si no, en término. Sin finalización prevista se usa el plazo de la etapa (`plazo`). Las marcas manuales de demora y "En espera" no suman.
 - Los bloques **no** muestran las etiquetas "N sin plazo" ni "+ N fuera del conteo" (el usuario pidió sacarlas); quedan ★ y ◆.
 - Los bloques tampoco llevan el texto "Entrar →" (el usuario pidió sacarlo); se entra tocando el bloque.
 
 ## Columnas compactas (para que se lea el nombre de la obra)
-- En computadora las columnas son angostas: etapas con nombre corto (`CORTAS`: "Proyecto", "Presupuesto"), "OT" en vez de "Oficina Técnica" (se guarda el nombre completo; escribir "OT" también vale), título "Lleva" y la etiqueta de campus sin la palabra "Campus". Fecha objetivo y Responsable se ven completos. En celular queda como antes.
+- En computadora las columnas son angostas: etapas con nombre corto (`CORTAS`: "Proyecto", "Presupuesto"), "OT" en vez de "Oficina Técnica" (se guarda el nombre completo; escribir "OT" también vale), título "Lleva" y la etiqueta de campus sin la palabra "Campus". Fin previsto y Responsable se ven completos. En celular queda como antes.
 - El usuario descartó un cartel flotante al pasar el mouse: no agregarlo.
 - El usuario quiere ver **todo el Inicio sin bajar**: desde 1000 px de ancho los cuatro bloques van en una sola fila, y con ventanas bajas (hasta 780 px de alto) se achica el encabezado. Cualquier cosa que se agregue arriba o en los bloques tiene que seguir entrando. Los bloques tienen su alto natural (no se estiran) y hay aire arriba y abajo de ellos (pedido del usuario); debajo va el cronograma.
 - Semáforo de los bloques en **círculos**, letra moderada y la **misma estructura en los cuatro** (el usuario encontró la letra muy grande y no quiso rectángulos altos).
 
 ## Fechas de obras en el Calendario (vista Mes)
-- Cada día muestra **los nombres** de las obras con Fecha objetivo (hasta 2 y "+N más"; en celular solo el número). Al tocar el día, el detalle de abajo lista todas con su campus y la pantalla baja sola hasta él. El usuario no quería ver "Límite 1" sin saber de qué obra era. En el detalle, cada obra se puede tocar: cierra el calendario y abre su campus con el detalle desplegado y resaltado (`irAObra`).
+- Cada día muestra **los nombres** de las obras con Fin previsto (hasta 2 y "+N más"; en celular solo el número). Al tocar el día, el detalle de abajo lista todas con su campus y la pantalla baja sola hasta él. El usuario no quería ver "Límite 1" sin saber de qué obra era. En el detalle, cada obra se puede tocar: cierra el calendario y abre su campus con el detalle desplegado y resaltado (`irAObra`).
 - Tocar una fila del cronograma lleva a su detalle (`data-ircp` → `irAObra`); tocar un bloque abre el campus.
 - "Limpiar filtros" y el contador "N de N obras" quedaron ocultos (el usuario pidió sacarlos). Los filtros se sacan con la ✕ de cada cartel arriba de la lista.
 
@@ -181,4 +181,8 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 
 ## Cronograma del Inicio
 
-- `cronogramaHtml()` va debajo de los cuatro campus: todas las obras con Fecha objetivo (sin Post-Venta ni las de `FUERA`), por campus. Barra desde hoy hasta la fecha (no hay fecha de inicio cargada); vencidas con rombo rojo. Tocar una fila lleva a la obra (`irAObra`).
+- `cronogramaHtml()` va debajo de los cuatro campus: todas las obras con Fin previsto (sin Post-Venta ni las de `FUERA`), por campus. Barra desde hoy hasta la fecha (no hay fecha de inicio cargada); vencidas con rombo rojo. Tocar una fila lleva a la obra (`irAObra`).
+
+## Nombre de la fecha
+
+- El campo `limite` se muestra como **"Fin previsto"** (en frases, "finalización prevista"): es la fecha en la que les gustaría terminar la obra. El usuario avisó que después va a haber una fecha de finalización **real** (todavía no existe): no confundirlas.
