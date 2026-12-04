@@ -1358,6 +1358,13 @@ const ordOf=o=>{const v=asg(o).orden; return typeof v==="number"?v:OBRAS.indexOf
 // Las obras se muestran en orden alfabético por nombre (A–Z). El número "orden" guardado en la base ya no se usa para mostrar, pero se conserva sin tocar.
 const porNombre=(x,y)=>nom(x).trim().localeCompare(nom(y).trim(),"es",{sensitivity:"base",numeric:true})||ordOf(x)-ordOf(y);
 // En las listas manda el código (con los números ordenados como números); las obras sin código van al final, A–Z
+// Código automático de las obras nuevas: el siguiente al número más grande que haya en ese campus (UNI 034, URB 001…)
+const PREFIJO={"CAMPUS":"UNI","CAMPUS URBANO":"URB","CENTRO":"CEN","RÍO CUARTO":"RCU"};
+function proximoCodigo(sede){
+  const p=PREFIJO[sede], re=new RegExp("^"+p+" *-? *([0-9]+)","i"); let max=0;
+  LIVE().forEach(o=>{if(o.sede!==sede) return; const m=(asg(o).codigo||"").trim().match(re); if(m) max=Math.max(max,+m[1]);});
+  return p+" "+String(max+1).padStart(3,"0");
+}
 const porCodigo=(x,y)=>{const a=(asg(x).codigo||"").trim(), b=(asg(y).codigo||"").trim(); if(!a!==!b) return a?-1:1;
   return (a?a.localeCompare(b,"es",{sensitivity:"base",numeric:true}):0)||porNombre(x,y);};
 // Mueve una obra a continuación (after) o antes de otra, tomando un número entre las dos vecinas: se guarda solo esa obra
@@ -1638,8 +1645,8 @@ document.addEventListener("submit",async e=>{
   const f=e.target.closest(".addf"); if(!f) return; e.preventDefault();
   const inp=f.querySelector("input"), v=inp.value.trim(), sede=f.dataset.sede; if(!v) return;
   inp.value="";
-  if(!db){setExtra(EXTRA.concat([{id:"local-"+Date.now(),creado:Date.now(),sede,nombre:v,martin:"",ot:"",def:{...DEF0}}])); renderAll(); return;}
-  try{await db.collection("obras").add({sede,nombre:v.slice(0,200),creado:Date.now()});}
+  if(!db){setExtra(EXTRA.concat([{id:"local-"+Date.now(),creado:Date.now(),sede,nombre:v,martin:"",ot:"",def:{...DEF0,codigo:proximoCodigo(sede)}}])); renderAll(); return;}
+  try{await db.collection("obras").add({sede,nombre:v.slice(0,200),creado:Date.now(),codigo:proximoCodigo(sede)});}
   catch(err){inp.value=v; showNotice("No se pudo agregar la obra. Probá de nuevo.");}
 });
 document.addEventListener("submit",e=>{
@@ -1760,7 +1767,7 @@ renderAll();
   },err=>{ if(err&&err.code==="permission-denied"){location.reload(); return;} showNotice("Se cortó la conexión con los datos compartidos. Recargá la página.");});
   db.collection("obras").orderBy("creado").onSnapshot(snap=>{
     const list=[]; snap.docs.forEach(doc=>{ if(!doc.exists) return; const x=doc.data(); if(!SEDES.includes(x.sede)||typeof x.nombre!=="string") return;
-      list.push({id:doc.id,sede:x.sede,nombre:x.nombre,creado:typeof x.creado==="number"?x.creado:0,martin:"",ot:"",def:{...DEF0}}); });
+      list.push({id:doc.id,sede:x.sede,nombre:x.nombre,creado:typeof x.creado==="number"?x.creado:0,martin:"",ot:"",def:{...DEF0,codigo:typeof x.codigo==="string"?x.codigo.slice(0,20):""}}); });
     setExtra(list); refreshFromStore();
   },err=>{});
   db.collection("comentarios").orderBy("fecha").onSnapshot(async snap=>{
@@ -2339,7 +2346,7 @@ window.initRapidas=function(db){
       if(a==="m-obra"||a==="m-asoc"){ const m=a==="m-obra"?"obra":"asoc"; modo[i]=modo[i]===m?"abrir":m; pintar(); return; }
       if(a==="del"){ if(confirm("¿Borrar esta nota rápida?")) await col.doc(i).delete(); }
       else if(a==="obra"){ const sede=valor(); if(!sede){showNotice("Elegí primero la sede."); return;}
-        await db.collection("obras").add({sede,nombre:x.t.slice(0,200),creado:Date.now()}); await col.doc(i).delete(); showNotice("Obra agregada en "+SEDE_LABEL[sede]+". Ahora podés completarla en la lista."); }
+        await db.collection("obras").add({sede,nombre:x.t.slice(0,200),creado:Date.now(),codigo:proximoCodigo(sede)}); await col.doc(i).delete(); showNotice("Obra agregada en "+SEDE_LABEL[sede]+". Ahora podés completarla en la lista."); }
       else if(a==="asoc"){ const obra=valor(); if(!obra){showNotice("Elegí primero la obra."); return;} if(!myId){showNotice("No se pudo identificar tu usuario. Recargá la página."); return;}
         await db.collection("comentarios").add({obra,tipo:"nota",texto:x.t.slice(0,2000),autor:myId,firma:firma(),fecha:Date.now()}); await col.doc(i).delete(); showNotice("Nota agregada como comentario de la obra."); }
     }catch(err){showNotice("No se pudo completar la acción. Probá de nuevo.");}};
