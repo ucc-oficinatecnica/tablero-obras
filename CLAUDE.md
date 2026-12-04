@@ -181,7 +181,7 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 
 ## Cronograma del Inicio
 
-- `cronogramaHtml()` va debajo de los cuatro campus: todas las obras con Fin previsto (sin Post-Venta ni las de `FUERA`), por campus. Barra desde hoy hasta la fecha (no hay fecha de inicio cargada); vencidas con rombo rojo. Tocar una fila lleva a la obra (`irAObra`).
+- `cronogramaHtml()` va debajo de los cuatro campus: todas las obras con Fin previsto (sin Post-Venta ni las de `FUERA`), por campus. Barra desde hoy hasta la fecha (no hay fecha de inicio cargada); vencidas con rombo rojo. **Respeta las 4 columnas de los campus** (pedido del usuario): nombre en la primera, un mes por columna, de a tres meses; la fecha va a la derecha de todo (el último mes le deja lugar con `--cr-r`). Tocar una fila lleva a la obra (`irAObra`).
 
 ## Nombre de la fecha
 

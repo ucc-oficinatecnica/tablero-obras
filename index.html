@@ -463,30 +463,34 @@ html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 @media (min-width:1000px){main:has(>.cps){gap:24px;padding-top:22px}main:has(>.cps)>.rv-top{margin-bottom:-12px}}
 @media (min-width:1440px){body:has(main>.cps) .quien{top:calc(100% + 32px)}}
 /* Cronograma debajo de los campus */
-.cr{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px 10px}
-.cr-cab,.cr-f{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr) 44px;column-gap:10px;align-items:center}
+.cr{--cr-r:64px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 0 10px}
+/* Misma estructura que los cuatro campus: la primera columna (nombre y fecha) mide lo que un bloque y cada mes, uno */
+.cr-cab,.cr-f{display:grid;grid-template-columns:calc((100% - 36px) / 4 + 6px) minmax(0,1fr);align-items:center}
+.cr-t,.cr-meses{margin-right:-6px;border-left:1px solid var(--line)}
+.cr-i{display:flex;align-items:center;gap:8px;min-width:0;padding:0 12px}
+.cr-i .cr-n{flex:1;min-width:0}
 .cr-cab{position:sticky;top:var(--tb,0px);z-index:2;background:var(--surface);border-bottom:1px solid var(--line);padding-top:6px}
-.cr-cab h2{margin:0;font:700 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cr-cab h2{margin:0;padding-left:12px;font:700 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .cr-meses{position:relative;height:34px}
 .cr-mes{position:absolute;top:0;overflow:hidden;white-space:nowrap;text-align:center;font:700 11px var(--f-body);border-left:1px solid var(--line)}
 .cr-hoy{position:absolute;bottom:0;transform:translateX(-50%);background:#d32f2f;color:#fff;font:700 9.5px var(--f-body);border-radius:4px;padding:2px 5px;line-height:1.2}
-.cr-sede{align-self:flex-start;margin:8px 0 2px;color:#fff;font:700 11px var(--f-body);border-radius:4px;padding:2px 8px}
-.cr-f{width:100%;height:22px;flex:none;border:0;background:none;padding:0;color:var(--fg);font:500 12px var(--f-body);text-align:left;cursor:pointer}
+.cr-sede{align-self:flex-start;margin:8px 12px 2px;color:#fff;font:700 11px var(--f-body);border-radius:4px;padding:2px 8px}
+.cr-f{position:relative;width:100%;min-height:22px;flex:none;border:0;background:none;padding:0;color:var(--fg);font:500 12px var(--f-body);text-align:left;cursor:pointer}
 .cr-f:hover{background:var(--surface-2)}
-.cr-n{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cr-n{line-height:1.2;overflow-wrap:anywhere;padding-block:3px}
 .cr-t{position:relative;align-self:stretch}
 .cr-t i{position:absolute}
 .cr-l{top:0;bottom:0;width:1px;background:var(--line)}
 .cr-h{top:0;bottom:0;width:2px;margin-left:-1px;background:#d32f2f}
-.cr-b{top:7px;height:8px;border-radius:4px}
-.cr-d{top:6px;width:10px;height:10px;margin-left:-5px;transform:rotate(45deg);background:#f2a900}
+.cr-b{top:calc(50% - 4px);height:8px;border-radius:4px}
+.cr-d{top:calc(50% - 5px);width:10px;height:10px;margin-left:-5px;transform:rotate(45deg);background:#f2a900}
 .cr-f.tarde .cr-d{background:#d32f2f}
-.cr-f b{text-align:right;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cr-f b{position:absolute;right:12px;top:50%;transform:translateY(-50%);text-align:right;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .cr-f.tarde b{color:#c0291b}
 .cr-f.cerca b{color:#9a6200}
 main:has(>.cr){padding-bottom:24px}
 @media (min-width:1000px){main:has(>.cr){padding-bottom:24px}}
-@media (max-width:760px){.cr{padding-inline:8px}.cr-cab,.cr-f{grid-template-columns:minmax(0,40%) minmax(0,1fr) 38px;column-gap:6px}.cr-mes{font-size:10px}}
+@media (max-width:760px){.cr{--cr-r:40px}.cr-f b{right:4px}.cr-cab,.cr-f{grid-template-columns:50% minmax(0,1fr)}.cr-t,.cr-meses{margin-right:6px}.cr-i{padding:0 6px;gap:4px}.cr-cab h2,.cr-sede{padding-left:6px}.cr-sede{margin-inline:6px}.cr-mes{font-size:10px}}
 /* En computadora, todo se alinea con las cuatro columnas de los campus: Obras y Prioridad comparten la primera */
 @media (min-width:1201px){
 .stats{--col:calc((100% - 36px) / 4);grid-template-columns:calc((var(--col) - 12px) * .46) calc((var(--col) - 12px) * .54) var(--col) var(--col) var(--col)}
@@ -1404,22 +1408,23 @@ function cronogramaHtml(live){
   const hoy=hoyS(), primera=asg(l[0]).limite, ultima=asg(l[l.length-1]).limite;
   const desde=pYmd(primera<hoy?primera:hoy), hasta=pYmd(ultima>hoy?ultima:hoy);
   const ini=new Date(desde.getFullYear(),desde.getMonth(),1);
-  // al menos tres meses a la vista
-  const nMeses=Math.max(3,(hasta.getFullYear()-ini.getFullYear())*12+hasta.getMonth()-ini.getMonth()+1);
+  // siempre de a tres meses (3, 6, 9…) y todos del mismo ancho: así los cortes coinciden con las columnas de los campus
+  const mesDe=d=>(d.getFullYear()-ini.getFullYear())*12+d.getMonth()-ini.getMonth();
+  const nMeses=Math.max(1,Math.ceil((mesDe(hasta)+1)/3))*3;
   const meses=[...Array(nMeses)].map((_,i)=>new Date(ini.getFullYear(),ini.getMonth()+i,1));
-  const total=diasEntre(ymd(ini),ymd(new Date(ini.getFullYear(),ini.getMonth()+nMeses,1)));
-  const pos=f=>((diasEntre(ymd(ini),f)+.5)/total*100).toFixed(2);
-  const inicioMes=d=>(diasEntre(ymd(ini),ymd(d))/total*100).toFixed(2);
-  const anchoMes=d=>(new Date(d.getFullYear(),d.getMonth()+1,0).getDate()/total*100).toFixed(2);
+  // en el último mes las posiciones se aprietan para dejarle lugar a las fechas de la derecha (--cr-r)
+  const pos=f=>{const d=pYmd(f), dias=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(), k=mesDe(d), parte=(d.getDate()-.5)/dias, p=((k+parte)/nMeses*100).toFixed(2);
+    return k<nMeses-1?p+"%":`calc(${p}% - var(--cr-r) * ${parte.toFixed(3)})`;};
+  const inicioMes=d=>(mesDe(d)/nMeses*100).toFixed(2);
   const corto=nMeses>6||innerWidth<=760;
-  const lineas=meses.slice(1).map(d=>`<i class="cr-l" style="left:${inicioMes(d)}%"></i>`).join("")+`<i class="cr-h" style="left:${pos(hoy)}%"></i>`;
+  const lineas=meses.slice(1).map(d=>`<i class="cr-l" style="left:${inicioMes(d)}%"></i>`).join("")+`<i class="cr-h" style="left:${pos(hoy)}"></i>`;
   const fila=(o,col)=>{const f=asg(o).limite, r=diasEntre(hoy,f), d=pYmd(f), fecha=`${d.getDate()}/${d.getMonth()+1}`;
-    const barra=r<0?"":`<i class="cr-b" style="left:${pos(hoy)}%;width:${(pos(f)-pos(hoy)).toFixed(2)}%;background:${col}"></i>`;
-    return `<button type="button" class="cr-f${r<0?" tarde":r<=AVISO_DIAS?" cerca":""}" data-ircp="${o.id}" title="Ir a ${esc(nom(o))}"><span class="cr-n">${esc(nom(o))}</span><span class="cr-t">${lineas}${barra}<i class="cr-d" style="left:${pos(f)}%"></i></span><b>${fecha}</b></button>`;};
+    const barra=r<0?"":`<i class="cr-b" style="left:${pos(hoy)};width:calc(${pos(f)} - ${pos(hoy)});background:${col}"></i>`;
+    return `<button type="button" class="cr-f${r<0?" tarde":r<=AVISO_DIAS?" cerca":""}" data-ircp="${o.id}" title="Ir a ${esc(nom(o))}"><span class="cr-i"><span class="cr-n">${esc(nom(o))}</span></span><span class="cr-t">${lineas}${barra}<i class="cr-d" style="left:${pos(f)}"></i></span><b>${fecha}</b></button>`;};
   const grupos=SEDES.map(s=>{const g=l.filter(o=>o.sede===s); if(!g.length) return ""; const col=CAMP_COL[s]||"#0b5394";
     return `<span class="cr-sede" style="background:${col}">${esc(SEDE_LABEL[s])}</span>${g.map(o=>fila(o,col)).join("")}`;}).join("");
-  const cab=meses.map(d=>`<span class="cr-mes" style="left:${inicioMes(d)}%;width:${anchoMes(d)}%">${corto?MESES[d.getMonth()]:MESES_LARGOS[d.getMonth()]}</span>`).join("");
-  return `<section class="cr" aria-label="Cronograma"><div class="cr-cab"><h2>Cronograma</h2><span class="cr-meses">${cab}<span class="cr-hoy" style="left:${pos(hoy)}%">Hoy</span></span></div>${grupos}</section>`;
+  const cab=meses.map(d=>`<span class="cr-mes" style="left:${inicioMes(d)}%;width:${(100/nMeses).toFixed(2)}%">${corto?MESES[d.getMonth()]:MESES_LARGOS[d.getMonth()]}</span>`).join("");
+  return `<section class="cr" aria-label="Cronograma"><div class="cr-cab"><h2>Cronograma</h2><span class="cr-meses">${cab}<span class="cr-hoy" style="left:${pos(hoy)}">Hoy</span></span></div>${grupos}</section>`;
 }
 function homeHtml(){
   const live=LIVE();
