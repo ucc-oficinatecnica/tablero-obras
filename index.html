@@ -53,14 +53,14 @@ h1{font-family:var(--f-display);font-weight:900;font-size:clamp(22px,3.6vw,32px)
 :root[data-theme="dark"] .logo{filter:brightness(0) invert(1)}
 .brand-t{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between}
 .brand-t .eyebrow{line-height:1;margin-top:calc(2.5px - .1585em)}
-.brand-t h1{line-height:1;margin:0 0 calc(2.7px - .1415em)}
+.brand-t h1{line-height:1;margin:0 0 calc(1.5px - .1415em)}
 .brand-t .eyebrow,.brand-t h1{white-space:nowrap}
 /* Diseño elegido por el usuario: departamento arriba y título debajo, los dos en mayúsculas y sin negrita fuerte */
 .brand-t .eyebrow{text-transform:uppercase;letter-spacing:.02em;font-weight:500}
 .brand-t h1{font-weight:700;letter-spacing:.04em}
-/* Etiqueta y título juntos, centrados respecto del logo (no quiere el hueco en el medio) */
-.brand-t{justify-content:center;gap:6px}
-.brand-t .eyebrow,.brand-t h1{margin:0}
+/* Etiqueta y título juntos (sin hueco en el medio), con el título apoyado al ras de la base del logo */
+.brand-t{justify-content:flex-end;gap:6px}
+.brand-t .eyebrow{margin:0}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:11.5px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
@@ -2367,7 +2367,16 @@ window.initRapidas=function(db){
 window.alinearPestanas=function(){
   const st=document.getElementById("stats"); if(!st) return; const r=st.getBoundingClientRect(); if(!r.height) return;
   const todas=["mj-tab","mn-tab","cl-tab"].map(id=>document.getElementById(id)).filter(Boolean), vis=todas.filter(t=>!t.hidden), h=Math.min(r.height,innerWidth<=760?150:1e9);
-  if(innerWidth>=1340){
+  todas.forEach(t=>t.classList.toggle("acostada",innerWidth>=1440));
+  if(innerWidth<1440) todas.forEach(t=>t.style.width="");
+  if(innerWidth>=1440){
+    // Con la columna de nombres al costado, las tres van acostadas, una debajo de la otra, repartidas en el alto de las tarjetas
+    // BAJA: las cajas oscuras se ven más altas que las tarjetas claras aunque midan igual; se corren unos px (el pie queda al ras)
+    const SEP=10, BAJA=5, alto=Math.min(56,(h-BAJA-SEP*(vis.length-1))/(vis.length||1));
+    // Orden pedido: Minutas, Calendario, Mejoras. Cajas enteras (redondeadas de los cuatro lados), iguales a las de los nombres
+    const ORDEN_COL=["mn-tab","cl-tab","mj-tab"];
+    vis.slice().sort((a,b)=>ORDEN_COL.indexOf(a.id)-ORDEN_COL.indexOf(b.id)).forEach((t,i)=>{t.style.top=(r.top+scrollY+BAJA+i*(alto+SEP))+"px"; t.style.height=alto+"px"; t.style.right="0"; t.style.width="120px"; t.style.borderRadius="10px"; t.style.borderLeft="";});
+  } else if(innerWidth>=1340){
     // Minutas y Mejoras van pegadas al borde; Calendario va a la izquierda de ellas, separada por un espacio (GAP)
     const GAP=18, grupo=vis.filter(t=>t.id!=="cl-tab"), cal=vis.find(t=>t.id==="cl-tab"); let right=0;
     grupo.forEach((t,i)=>{const ultima=i===grupo.length-1; t.style.top=(r.top+scrollY)+"px"; t.style.height=h+"px"; t.style.right=right+"px"; right+=t.offsetWidth;
@@ -2394,6 +2403,10 @@ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>window.al
 <style>
 #cl-tab{position:absolute;right:0;top:620px;z-index:100;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;gap:8px;min-height:110px;box-sizing:border-box;background:var(--total-bg);color:#fff;border:0;border-radius:10px 0 0 10px;padding:14px 8px;font:700 12px var(--f-body);letter-spacing:.06em;cursor:pointer;box-shadow:-2px 2px 8px rgba(0,0,0,.2)}
 #cl-tab:hover{filter:brightness(1.15)}
+/* Pantalla ancha: pestañas acostadas (pedido del usuario), mismo ancho que la columna de nombres */
+#mj-tab.acostada,#mn-tab.acostada,#cl-tab.acostada{writing-mode:horizontal-tb;min-height:0;padding:0 8px;gap:8px;justify-content:center;white-space:nowrap;box-shadow:none;font-size:11px}
+/* Sin numeritos en las pestañas de Minutas y Mejoras */
+#mj-tab b,#mn-tab b{display:none}
 #cl-p{--cv-vac:#8ddcbc;--cv-vact:#0b3d2b;--cv-vacs:#dff5ec;--cv-vacf:#1f7a58;--cv-fer:#d64a3c;--cv-fers:#fde8e5;--cv-lim:#2f6fc4;--cv-lims:#e3eefb;--cv-acas:#efe8fd;--cv-acaf:#5b35b0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #cl-p{--cv-vac:#2f8f6f;--cv-vact:#eafff6;--cv-vacs:#173a30;--cv-vacf:#7fe0bd;--cv-fer:#ff8a7a;--cv-fers:#3a1f1c;--cv-lim:#8fb0ff;--cv-lims:#1c2540;--cv-acas:#2b2347;--cv-acaf:#cdb8ff}}
 :root[data-theme="dark"] #cl-p{--cv-vac:#2f8f6f;--cv-vact:#eafff6;--cv-vacs:#173a30;--cv-vacf:#7fe0bd;--cv-fer:#ff8a7a;--cv-fers:#3a1f1c;--cv-lim:#8fb0ff;--cv-lims:#1c2540;--cv-acas:#2b2347;--cv-acaf:#cdb8ff}
@@ -2564,7 +2577,7 @@ button.vy-c:hover{background:var(--accent-soft)}
 .cl-cap label.on .sw{background:var(--lc)}
 .cl-cap label.on .sw:after{transform:translateX(11px)}
 .cl-vsw.al{display:flex}
-.cl-vsw.al button{flex:1 1 auto;justify-content:center;white-space:nowrap}
+.cl-vsw.al button{flex:1 1 auto;justify-content:center;white-space:nowrap;box-shadow:none;font-size:11px}
 .vy-card.al .vy-l{padding-right:16px}
 .vy-card.al .vy-per{padding-left:0}
 .vy-per{display:grid;gap:6px;justify-items:center;align-content:center;padding-left:16px;border-left:1px solid var(--line)}
@@ -2658,7 +2671,9 @@ body:has(#mj.open) #cl-tab,body:has(#mn-p.open) #cl-tab{display:none}
 //   y "oculto" (un feriado de la lista base que se sacó). Fechas d1 y d2 como aaaa-mm-dd.
 // Los feriados de la lista base (FER_BASE) son de referencia: hay que verificarlos con el calendario oficial.
 window.initCalendario=function(db){
-  const col=db.collection("calendario"), $=id=>document.getElementById(id), tab=$("cl-tab"), pan=$("cl-p"); let docs={}, vista="mes", vcal="mes", ajustes=false, verPas=false, ver=new Date(), sel=null, capas={vac:true,aca:false,fer:true,lim:true}, persona="", msg="";
+  const col=db.collection("calendario"), $=id=>document.getElementById(id), tab=$("cl-tab"), pan=$("cl-p"); let docs={}, vista="mes", vcal="mes", ajustes=false, verPas=false, ver=new Date(), sel=null, capas={vac:true,aca:false,fer:true,lim:false}, persona="", msg="";
+  // Capas al abrir o cambiar de vista: en Línea de tiempo solo Vacaciones; en Mes, Vacaciones y Feriados. El resto se prende a mano
+  const capasBase=()=>{capas={vac:true,fer:vcal!=="tl",aca:false,lim:false};};
   ver=new Date(ver.getFullYear(),ver.getMonth(),1);
   let tlIni=new Date(ver.getFullYear(),ver.getMonth(),1), tlSpan=4, tlInfo="";
   const FER_BASE=[["2026-01-01","Año Nuevo"],["2026-02-16","Carnaval"],["2026-02-17","Carnaval"],["2026-03-23","Puente turístico"],["2026-03-24","Día de la Memoria"],["2026-04-02","Día del Veterano y de los Caídos en Malvinas"],["2026-04-03","Viernes Santo"],["2026-05-01","Día del Trabajador"],["2026-05-25","Revolución de Mayo"],["2026-06-15","Paso a la Inmortalidad del Gral. Güemes (trasladado)"],["2026-06-20","Paso a la Inmortalidad del Gral. Belgrano"],["2026-07-09","Día de la Independencia"],["2026-07-10","Puente turístico"],["2026-08-17","Paso a la Inmortalidad del Gral. San Martín"],["2026-10-12","Día del Respeto a la Diversidad Cultural"],["2026-11-23","Día de la Soberanía Nacional (trasladado)"],["2026-12-07","Puente turístico"],["2026-12-08","Inmaculada Concepción de María"],["2026-12-25","Navidad"],
@@ -2709,7 +2724,7 @@ window.initCalendario=function(db){
   const nid=()=>"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   const firma=()=>{try{return (localStorage.getItem("obras-firma")||"").slice(0,60)}catch(e){return ""}};
   const abrir=v=>{ if(v){ for(const id of ["mj","mn-p"]){const e=$(id); if(e&&e.classList.contains("open")){const c=$(id==="mj"?"mj-cerrar":"mn-cerrar"); if(c) c.click();}} }
-    if(!v){ajustes=false; agregar=false;} else capas.aca=false; pan.classList.toggle("open",v); tab.setAttribute("aria-expanded",v); tab.hidden=v; alinear(); if(v) pintar(); };
+    if(!v){ajustes=false; agregar=false;} else capasBase(); pan.classList.toggle("open",v); tab.setAttribute("aria-expanded",v); tab.hidden=v; alinear(); if(v) pintar(); };
   // Las tres pestañas laterales se acomodan juntas (ver alinearPestanas)
   const st=document.getElementById("stats"), mnt=$("mn-tab"), mjt=$("mj-tab");
   function alinear(){if(window.alinearPestanas) window.alinearPestanas();}
@@ -2761,7 +2776,7 @@ window.initCalendario=function(db){
   }
   // ---- vistas ----
   const IC_G='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M9 4v17M15 4v17"/></svg>', IC_L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M8 12h12M6 18h9"/></svg>';
-  const capHtml=()=>`<div class="cl-cap">`+[["vac","Vacaciones","#2fb68a"],["aca","Académico","#a98bf0"],["fer","Feriados","#d64a3c"],["lim","Finalización prevista de obras","#2f6fc4"]].map(([k,t,c])=>`<label class="${capas[k]?"on":"off"}" style="--lc:${c}"><input type="checkbox" role="switch" data-capa="${k}" ${capas[k]?"checked":""}>${t}<span class="sw" aria-hidden="true"></span></label>`).join("")+`</div>`;
+  const capHtml=()=>`<div class="cl-cap">`+[["vac","Vacaciones","#2fb68a"],["fer","Feriados","#d64a3c"],["aca","Académico","#a98bf0"],["lim","Finalización prevista de obras","#2f6fc4"]].map(([k,t,c])=>`<label class="${capas[k]?"on":"off"}" style="--lc:${c}"><input type="checkbox" role="switch" data-capa="${k}" ${capas[k]?"checked":""}>${t}<span class="sw" aria-hidden="true"></span></label>`).join("")+`</div>`;
   function vTl(){
     const ini=tlIni, fin=new Date(ini.getFullYear(),ini.getMonth()+tlSpan,0), total=Math.round((fin-ini)/864e5)+1, s0=ymd(ini), s1=ymd(fin), hoy=ymd(new Date());
     const pos=(a,b)=>{const A=a<s0?s0:a, B=b>s1?s1:b; if(B<s0||A>s1) return null; const i=Math.round((parse(A)-ini)/864e5), l=Math.round((parse(B)-parse(A))/864e5)+1; return {l:i/total*100,w:Math.max(l/total*100,.6)};};
@@ -2878,7 +2893,7 @@ window.initCalendario=function(db){
   $("cl-aj-btn").onclick=()=>{ajustes=!ajustes; agregar=false; msg=""; pintar();};
   pan.addEventListener("click",async e=>{
     const n=e.target.closest("[data-nav]"); if(n){const k=+n.dataset.nav; ver=k?new Date(ver.getFullYear(),ver.getMonth()+k,1):new Date(new Date().getFullYear(),new Date().getMonth(),1); pintar(); return;}
-    const vv=e.target.closest("[data-vv]"); if(vv){vista=vcal=vv.dataset.vv; pintar(); return;}
+    const vv=e.target.closest("[data-vv]"); if(vv){if(vista!==vv.dataset.vv){vista=vcal=vv.dataset.vv; capasBase();} pintar(); return;}
     const jp=e.target.closest("[data-ajpas]"); if(jp){verPas=!verPas; pintar(); return;}
     const jt=e.target.closest("[data-ajtog]"); if(jt){ajustes=false; agregar=false; pintar(); return;}
     const at=e.target.closest("[data-addtog]"); if(at){agregar=false; msg=""; pintar(); return;}

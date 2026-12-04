@@ -119,7 +119,7 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 
 - **Panel "Feriados y académico"** (`vAjustes`): dos solapas, *Feriados* (con la cantidad de próximos) y *Calendario académico* (`ajTab`). Cada lista va agrupada por mes con el título fijo al bajar; la fecha va en un recuadro (día grande y mes) con el color del calendario (rojo para feriados, violeta para períodos), y debajo del nombre el día de la semana y cuánto falta ("En 4 días"); el próximo feriado lleva la etiqueta "Próximo". Arriba está el botón "+ Agregar feriado / período" (cambia según la solapa) y "Ver los anteriores". La × de borrar aparece solo al pasar el mouse (en celular se ve siempre). Abajo, fija, la nota de que los feriados son de referencia y el enlace "Restaurar" si hay sacados. Los períodos académicos muestran el rango y cuántos días duran.
 
-- **Capas del calendario** (Vacaciones, Académico, Feriados, Fechas límite de obras): son interruptores (`.cl-cap`, color por capa en `--lc`). **Académico arranca apagada y se vuelve a apagar cada vez que se abre el calendario** (el usuario decide cuándo prenderla; está en `abrir`). En el panel de Feriados y académico, la solapa académica también muestra primero lo que viene y deja los anteriores detrás de "Ver los anteriores".
+- **Capas del calendario** (en este orden: Vacaciones, Feriados, Académico, Finalización prevista de obras): son interruptores (`.cl-cap`, color por capa en `--lc`). **Al abrir el calendario o cambiar de vista (`capasBase`): en Línea de tiempo queda prendida solo Vacaciones; en Mes, Vacaciones y Feriados.** Lo demás lo prende cada uno. En el panel de Feriados y académico, la solapa académica también muestra primero lo que viene y deja los anteriores detrás de "Ver los anteriores".
 - **Alineación del encabezado:** el selector Mes | Línea de tiempo empieza en el borde izquierdo del botón "Feriados y académico" y termina en el borde derecho del contenido (`alinSw`); solo se aplica si hay lugar (si no, queda a la derecha como antes). Las pestañas laterales de arriba a la derecha (Mejoras, Minutas, Calendario) van así en pantallas anchas: Minutas y Mejoras pegadas al borde y **Calendario a su izquierda, separada** por un espacio (`alinearPestanas`).
 
 ## Botones por responsable
@@ -208,3 +208,9 @@ Botón **"⌂ Inicio"**: en pantalla ancha (≥1440px) va en la columna de la de
 ## Tamaño del encabezado
 
 Pedido del usuario: la etiqueta "UCC · Departamento de Infraestructura Edilicia" y el título entran en la **primera columna** (borde derecho de la tarjeta Prioridad), en pantallas de más de 1200px. Diseño elegido: departamento arriba en un renglón, en mayúsculas (peso 500), y "TABLERO DE OBRAS" debajo en mayúsculas con peso 700 (no quiere la negrita 900 de antes).
+
+- La base de "TABLERO DE OBRAS" va **al ras de la base del logo** (la etiqueta queda pegada arriba del título).
+
+## Pestañas acostadas
+
+Pedido del usuario: desde 1440px, **Mejoras, Minutas y Calendario** van acostadas, una debajo de la otra en el orden **Minutas, Calendario, Mejoras**, redondeadas de los cuatro lados como los botones de nombres, sin sombra y arrancando 5 px más abajo que las tarjetas (a la vista quedan parejas; el pie queda al ras), con letra de 11 px; Minutas y Mejoras no muestran numerito en la pestaña, con el ancho de la columna de nombres y repartidas en el alto de las tarjetas de arriba (clase `acostada` en `alinearPestanas`). Por debajo de 1440px siguen como antes.
