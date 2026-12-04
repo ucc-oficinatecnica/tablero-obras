@@ -198,3 +198,7 @@ Si el casillero Responsable está vacío muestra "Sin asignar" en rojo suave. Es
 ## Nombre de la etapa "Sin comenzar"
 
 La etapa que se guarda como `"Pendiente"` se muestra como **Sin comenzar** (función `etNom`). No cambiar el valor guardado ni las claves de `ESTADOS`: los datos ya cargados usan "Pendiente".
+
+## Cronograma de cada persona
+
+En la vista de una persona (botones Agus, Fla, etc.) aparece `cronogramaHtml` solo con sus obras, debajo de las listas y antes de los grupos cerrados. Tocar una fila no saca de la vista. No se muestra con Planificación abierta.

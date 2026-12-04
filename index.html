@@ -472,6 +472,8 @@ html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 @media (min-width:1440px){body:has(main>.cps) .quien{top:calc(100% + 32px)}}
 /* Cronograma debajo de los campus */
 .cr{--cr-r:64px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 0 10px}
+main:not(:has(>.cps))>.cr{margin-top:18px}
+.cr-no{margin:18px 0 0;color:var(--muted);font-size:12px}
 /* Misma estructura que los cuatro campus: la primera columna (nombre y fecha) mide lo que un bloque y cada mes, uno */
 .cr-cab,.cr-f{display:grid;grid-template-columns:calc((100% - 36px) / 4 + 6px) minmax(0,1fr);align-items:center}
 .cr-t,.cr-meses{margin-right:-6px;border-left:1px solid var(--line)}
@@ -1414,7 +1416,8 @@ function medirBarra(){
 addEventListener("resize",medirBarra); addEventListener("load",medirBarra); if(document.fonts) document.fonts.ready.then(medirBarra);
 function irAObra(id){
   const o=OBRAS.find(x=>x.id===id); if(!o) return;
-  Object.assign(state,{sede:o.sede,todas:false,q:"",resp:"",quien:"",lleva:"",env:"",sh:"",est:"",pr:"",plazo:""});
+  // Desde el cronograma de una persona se queda en su vista
+  if(!(state.quien&&matches(o))) Object.assign(state,{sede:o.sede,todas:false,q:"",resp:"",quien:"",lleva:"",env:"",sh:"",est:"",pr:"",plazo:""});
   syncFilterInputs(); saveFilters(); open.add(id); renderAll();
   const it=document.getElementById("o-"+id); if(!it) return;
   const tb=document.querySelector(".toolbar");
@@ -1511,6 +1514,8 @@ function renderList(){
     const resumen=`<div class="rv-top">Falta revisar: <b>${pend.length}</b> · Revisadas: <b>${hechas.length}</b></div>`;
     html=volver+resumen+html.slice(volver.length)+barraRevisadas(hechas);
   }
+  // Cronograma propio de la persona: solo sus obras, antes de los grupos cerrados (en Planificación ya está el calendario)
+  if(state.quien&&!planOpen&&act.length){html+=cronogramaHtml(act)||`<p class="cr-no">Cronograma: ninguna de estas obras tiene un Fin previsto para mostrar.</p>`; requestAnimationFrame(medirBarra);}
   // En la vista de una persona van juntas (todos los campus) y abajo de todo
   if(state.quien) html+=GRUPOS_FUERA.map(([est,titulo])=>grupoFuera("*|"+est,titulo,SEDES.filter(s=>!state.sede||s===state.sede).flatMap(s=>vis.filter(o=>o.sede===s&&asg(o).estado===est).sort(porCodigo)),"")).join("");
   renderChips();
