@@ -1469,6 +1469,13 @@ function barraRevisadas(hechas){
     :`<button type="button" class="act" data-rvr="ask">Empezar de nuevo</button>`;
   return `<section class="sede rev"><div class="sh-h"><h2>✓ Revisadas</h2><span class="sh-n">${hechas.length} ${hechas.length===1?"obra":"obras"}</span><span class="rv-acc">${acc}</span></div>${hechas.length?`<div class="tbl">${hdr()}${hechas.map(o=>row(o,true)).join("")}</div>`:""}</section>`;
 }
+// Sección desplegable de obras fuera del conteo (stand by, mantenimiento, suspendidas, terminadas)
+function grupoFuera(clave,titulo,obras,donde){
+  if(!obras.length) return "";
+  const ab=!!fueraOpen[clave];
+  return `<section class="sede susp"><h2><button type="button" class="susp-t" data-e="${esc(clave)}" aria-expanded="${ab}">${ab?"▾":"▸"} ${titulo}</button> <small>${esc(donde)}${obras.length} ${obras.length===1?"obra":"obras"}</small></h2>
+      <div class="tbl" ${ab?"":"hidden"}>${hdr()}${sortItems(obras).map(o=>row(o)).join("")}</div></section>`;
+}
 function renderList(){
   const main=document.getElementById("main");
   const vis=LIVE().filter(matches);
@@ -1489,11 +1496,7 @@ function renderList(){
   html+=SEDES.map(s=>{
     if(state.sede&&state.sede!==s) return "";
     const items=sortItems(pend.filter(o=>o.sede===s&&!asg(o).destacada&&!(asg(o).gestionar)).sort(porCodigo));
-    const grupos=GRUPOS_FUERA.map(([est,titulo])=>{
-      const sus=vis.filter(o=>o.sede===s&&asg(o).estado===est); if(!sus.length) return "";
-      const its=sortItems(sus.slice().sort(porCodigo)), ab=!!fueraOpen[s+"|"+est];
-      return `<section class="sede susp"><h2><button type="button" class="susp-t" data-e="${esc(s+"|"+est)}" aria-expanded="${ab}">${ab?"▾":"▸"} ${titulo}</button> <small>${esc(SEDE_LABEL[s])} · ${sus.length} ${sus.length===1?"obra":"obras"}</small></h2>
-      <div class="tbl" ${ab?"":"hidden"}>${hdr()}${its.map(o=>row(o)).join("")}</div></section>`;}).join("");
+    const grupos=state.quien?"":GRUPOS_FUERA.map(([est,titulo])=>grupoFuera(s+"|"+est,titulo,vis.filter(o=>o.sede===s&&asg(o).estado===est).sort(porCodigo),SEDE_LABEL[s]+" · ")).join("");
     if(!items.length&&!grupos&&!noFilter) return "";
     const base=LIVE().filter(o=>o.sede===s&&!isFuera(o));
     const asignadas=base.filter(o=>asg(o).responsable).length, nd=base.filter(o=>asg(o).destacada).length, ng=base.filter(o=>asg(o).gestionar&&!asg(o).destacada).length;
@@ -1506,6 +1509,8 @@ function renderList(){
     const resumen=`<div class="rv-top">Falta revisar: <b>${pend.length}</b> · Revisadas: <b>${hechas.length}</b></div>`;
     html=volver+resumen+html.slice(volver.length)+barraRevisadas(hechas);
   }
+  // En la vista de una persona van juntas (todos los campus) y abajo de todo
+  if(state.quien) html+=GRUPOS_FUERA.map(([est,titulo])=>grupoFuera("*|"+est,titulo,SEDES.filter(s=>!state.sede||s===state.sede).flatMap(s=>vis.filter(o=>o.sede===s&&asg(o).estado===est).sort(porCodigo)),"")).join("");
   renderChips();
   main.classList.toggle("plan",planOpen);
   const pt=document.getElementById("planTop"); pt.setAttribute("aria-pressed",planOpen); pt.textContent=planOpen?"◂ Cerrar planificación":"Ver planificación ▸";
