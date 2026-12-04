@@ -1357,6 +1357,9 @@ const isFuera=o=>FUERA.includes(asg(o).estado);
 const ordOf=o=>{const v=asg(o).orden; return typeof v==="number"?v:OBRAS.indexOf(o)*1000;};
 // Las obras se muestran en orden alfabético por nombre (A–Z). El número "orden" guardado en la base ya no se usa para mostrar, pero se conserva sin tocar.
 const porNombre=(x,y)=>nom(x).trim().localeCompare(nom(y).trim(),"es",{sensitivity:"base",numeric:true})||ordOf(x)-ordOf(y);
+// En las listas manda el código (con los números ordenados como números); las obras sin código van al final, A–Z
+const porCodigo=(x,y)=>{const a=(asg(x).codigo||"").trim(), b=(asg(y).codigo||"").trim(); if(!a!==!b) return a?-1:1;
+  return (a?a.localeCompare(b,"es",{sensitivity:"base",numeric:true}):0)||porNombre(x,y);};
 // Mueve una obra a continuación (after) o antes de otra, tomando un número entre las dos vecinas: se guarda solo esa obra
 function moverObra(id,refId,after){
   const sec=document.getElementById("o-"+refId); if(!sec||id===refId) return;
@@ -1464,18 +1467,18 @@ function renderList(){
   const vista=[state.sede,state.todas,state.quien].join("|"); if(vista!==fueraVista){fueraVista=vista; fueraOpen={};}
   if(!state.sede&&!state.todas&&noFilter){ renderChips(); main.innerHTML=(revision?`<div class="rv-top">Revisión prendida: entrá a un campus o elegí un responsable para tildar las obras.</div>`:"")+homeHtml(); requestAnimationFrame(medirBarra); return; }
   // Con la revisión prendida, las tildadas salen de la lista principal y van juntas al final
-  const pend=revision?act.filter(o=>!asg(o).revisada):act, hechas=revision?sortItems(act.filter(o=>asg(o).revisada).sort(porNombre)):[];
-  const dest=sortItems(pend.filter(o=>asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porNombre));
+  const pend=revision?act.filter(o=>!asg(o).revisada):act, hechas=revision?sortItems(act.filter(o=>asg(o).revisada).sort(porCodigo)):[];
+  const dest=sortItems(pend.filter(o=>asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porCodigo));
   let html=state.sede?`<button type="button" class="back" data-home>← Todos los campus</button>`:"";
   html+=dest.length?`<section class="sede dst"><h2>★ Obras destacadas <small>${dest.length} ${dest.length===1?"obra":"obras"}</small></h2><div class="tbl">${hdr()}${dest.map(o=>row(o,true)).join("")}</div></section>`:"";
-  const ges=sortItems(pend.filter(o=>asg(o).gestionar&&!asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porNombre));
+  const ges=sortItems(pend.filter(o=>asg(o).gestionar&&!asg(o).destacada&&(!state.sede||o.sede===state.sede)).sort(porCodigo));
   if(ges.length) html+=`<section class="sede gst"><h2>◆ Obras importantes <small>${ges.length} ${ges.length===1?"obra":"obras"}</small></h2><div class="tbl">${hdr()}${ges.map(o=>row(o,true)).join("")}</div></section>`;
   html+=SEDES.map(s=>{
     if(state.sede&&state.sede!==s) return "";
-    const items=sortItems(pend.filter(o=>o.sede===s&&!asg(o).destacada&&!(asg(o).gestionar)).sort(porNombre));
+    const items=sortItems(pend.filter(o=>o.sede===s&&!asg(o).destacada&&!(asg(o).gestionar)).sort(porCodigo));
     const grupos=GRUPOS_FUERA.map(([est,titulo])=>{
       const sus=vis.filter(o=>o.sede===s&&asg(o).estado===est); if(!sus.length) return "";
-      const its=sortItems(sus.slice().sort(porNombre)), ab=!!fueraOpen[s+"|"+est];
+      const its=sortItems(sus.slice().sort(porCodigo)), ab=!!fueraOpen[s+"|"+est];
       return `<section class="sede susp"><h2><button type="button" class="susp-t" data-e="${esc(s+"|"+est)}" aria-expanded="${ab}">${ab?"▾":"▸"} ${titulo}</button> <small>${esc(SEDE_LABEL[s])} · ${sus.length} ${sus.length===1?"obra":"obras"}</small></h2>
       <div class="tbl" ${ab?"":"hidden"}>${hdr()}${its.map(o=>row(o)).join("")}</div></section>`;}).join("");
     if(!items.length&&!grupos&&!noFilter) return "";
