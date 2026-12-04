@@ -186,3 +186,7 @@ Para cambios grandes (rediseñar, reorganizar), avisales que conviene avisarle a
 ## Nombre de la fecha
 
 - El campo `limite` se muestra como **"Fin previsto"** (en frases, "finalización prevista"): es la fecha en la que les gustaría terminar la obra. El usuario avisó que después va a haber una fecha de finalización **real** (todavía no existe): no confundirlas.
+
+## Código de obra
+
+- Cada obra tiene un casillero "Código" entre el rombo y el nombre (campo `codigo` en `asignaciones`). Lo escribe el equipo a mano (no es automático) y el buscador también lo encuentra.

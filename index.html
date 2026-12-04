@@ -365,6 +365,11 @@ main{padding-block:10px 60px;display:grid;gap:18px}
 .nmin{flex:1;min-width:0;font:700 13px var(--f-body)!important;color:var(--fg)!important;background:transparent!important;border:1px solid transparent!important;border-radius:6px;padding:3px 6px!important;margin-left:-6px;text-overflow:ellipsis}
 .nmin:hover{border-color:var(--line)!important}
 .nmin:focus{background:var(--bg)!important;border-color:var(--accent)!important;outline:none}
+/* Código de identificación de la obra: lo escribe el equipo */
+.row input.cod{flex:none;width:86px;font:600 11.5px var(--f-body);text-align:center;padding:3px 5px;text-overflow:ellipsis}
+.row input.cod:placeholder-shown{border-style:dashed;background:transparent}
+.cod+.nmin{margin-left:0}
+@media (max-width:760px){.row input.cod{width:62px;font-size:11px}}
 .addf{display:flex;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid var(--line);background:var(--surface)}
 .addf input{flex:1 1 auto;max-width:520px;min-width:0;font:inherit;font-size:12.5px;color:var(--fg);background:transparent;border:1px dashed var(--line);border-radius:6px;padding:5px 8px}
 .addf input:focus{border-style:solid;border-color:var(--accent);background:var(--bg);outline:none}
@@ -797,7 +802,7 @@ const BASE = [
 ["rc-divisorios-sum","RÍO CUARTO","Divisorios SUM","",""],
 ["rc-totem","RÍO CUARTO","Tótem de señalización","",""]
 ].map(([id,sede,nombre,martin,ot,def])=>({id,sede,nombre,martin,ot,def:Object.assign({responsable:"",lleva:"",envergadura:"",sehace:"",estado:"",prioridad:"",nombre:"",borrada:false,plan:[],prog:"",limite:"",teo:[],hist:[],prev:{}},def||{})}));
-const DEF0={responsable:"",lleva:"",envergadura:"",sehace:"",estado:"",prioridad:"",nombre:"",borrada:false,orden:null,plan:[],prog:"",limite:"",teo:[],hist:[],prev:{},demorada:false,espera:false,revisada:false,nueva:""};
+const DEF0={responsable:"",lleva:"",envergadura:"",sehace:"",estado:"",prioridad:"",nombre:"",borrada:false,orden:null,plan:[],prog:"",limite:"",teo:[],hist:[],prev:{},demorada:false,espera:false,revisada:false,nueva:"",codigo:""};
 let EXTRA=[];
 let OBRAS=BASE.slice();
 function setExtra(list){EXTRA=list; OBRAS=BASE.concat(EXTRA);}
@@ -805,7 +810,7 @@ function setExtra(list){EXTRA=list; OBRAS=BASE.concat(EXTRA);}
 const SEDES=["CAMPUS","CAMPUS URBANO","CENTRO","RÍO CUARTO"];
 const SEDE_LABEL={"CAMPUS":"Campus Universitario","CAMPUS URBANO":"Campus Urbano","CENTRO":"Campus Centro","RÍO CUARTO":"Campus Río Cuarto"};
 const OT="Oficina Técnica";
-function fix(x){let l=x.lleva||""; if(l==="Estudio externo"||l==="Mixto") l=x.estudio||""; return {responsable:x.responsable||"",lleva:l,envergadura:x.envergadura||"",sehace:x.sehace||"",estado:x.estado||"",prioridad:x.prioridad||"",nombre:typeof x.nombre==="string"?x.nombre:"",borrada:x.borrada===true,destacada:x.destacada===true,demorada:x.demorada===true,nueva:(x.nueva==="no"||(typeof x.nueva==="string"&&pYmd(x.nueva)))?x.nueva:"",espera:x.espera===true,revisada:x.revisada===true,gestionar:x.gestionar===true,orden:(typeof x.orden==="number"&&isFinite(x.orden))?x.orden:null,plan:Array.isArray(x.plan)?x.plan.filter(n=>Number.isInteger(n)&&n>=0&&n<NDAYS):[],prog:(typeof x.prog==="string"&&pYmd(x.prog))?x.prog:"",limite:(typeof x.limite==="string"&&pYmd(x.limite))?x.limite:"",teo:Array.isArray(x.teo)?x.teo.filter(t=>t&&typeof t.e==="string"&&pYmd(t.i)&&pYmd(t.f)&&diasEntre(t.i,t.f)>=0).map(t=>({e:t.e,i:t.i,f:t.f})):[],hist:Array.isArray(x.hist)?x.hist.filter(h=>h&&typeof h.e==="string"&&pYmd(h.i)&&(!h.f||pYmd(h.f))).map(h=>({e:h.e,i:h.i,f:h.f||null})):[],prev:(x.prev&&typeof x.prev==="object")?Object.fromEntries(Object.entries(x.prev).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<=3650)):{}};}
+function fix(x){let l=x.lleva||""; if(l==="Estudio externo"||l==="Mixto") l=x.estudio||""; return {responsable:x.responsable||"",lleva:l,envergadura:x.envergadura||"",sehace:x.sehace||"",estado:x.estado||"",prioridad:x.prioridad||"",nombre:typeof x.nombre==="string"?x.nombre:"",borrada:x.borrada===true,destacada:x.destacada===true,codigo:typeof x.codigo==="string"?x.codigo.slice(0,20):"",demorada:x.demorada===true,nueva:(x.nueva==="no"||(typeof x.nueva==="string"&&pYmd(x.nueva)))?x.nueva:"",espera:x.espera===true,revisada:x.revisada===true,gestionar:x.gestionar===true,orden:(typeof x.orden==="number"&&isFinite(x.orden))?x.orden:null,plan:Array.isArray(x.plan)?x.plan.filter(n=>Number.isInteger(n)&&n>=0&&n<NDAYS):[],prog:(typeof x.prog==="string"&&pYmd(x.prog))?x.prog:"",limite:(typeof x.limite==="string"&&pYmd(x.limite))?x.limite:"",teo:Array.isArray(x.teo)?x.teo.filter(t=>t&&typeof t.e==="string"&&pYmd(t.i)&&pYmd(t.f)&&diasEntre(t.i,t.f)>=0).map(t=>({e:t.e,i:t.i,f:t.f})):[],hist:Array.isArray(x.hist)?x.hist.filter(h=>h&&typeof h.e==="string"&&pYmd(h.i)&&(!h.f||pYmd(h.f))).map(h=>({e:h.e,i:h.i,f:h.f||null})):[],prev:(x.prev&&typeof x.prev==="object")?Object.fromEntries(Object.entries(x.prev).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<=3650)):{}};}
 const PLAN_START=new Date(2026,9,5), NWEEKS=43, NDAYS=NWEEKS*5, CW=12, PW=NDAYS*CW;
 const MESES=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
 const MHUE={9:"#4a90c8",10:"#5aa6a0",11:"#8a9bb0",0:"#d9772f",1:"#e08a5a",2:"#c9a227",3:"#7bb36a",4:"#b07ac0",5:"#5f8fd6",6:"#d46a8a"};
@@ -1040,7 +1045,7 @@ function people(){const set=new Set(); LIVE().forEach(o=>{const r=asg(o).respons
 function matches(o){
   const a=asg(o);
   if(state.sede && o.sede!==state.sede) return false;
-  if(state.q){const t=norm(state.q); if(!norm([nom(o),o.martin,o.ot,a.responsable,a.lleva].join(" ")).includes(t)) return false;}
+  if(state.q){const t=norm(state.q); if(!norm([nom(o),a.codigo,o.martin,o.ot,a.responsable,a.lleva].join(" ")).includes(t)) return false;}
   if(state.resp==="__none"){ if(a.responsable) return false; }
   else if(state.resp && !norm(a.responsable).includes(norm(state.resp))) return false;
   if(state.lleva==="__none"){ if(a.lleva) return false; } else if(state.lleva==="__estudio"){ if(!a.lleva||a.lleva===OT) return false; } else if(state.lleva && a.lleva!==state.lleva) return false;
@@ -1323,7 +1328,7 @@ function row(o,showSede){
   return `<div class="item ${done?"done":""} ${isOpen?"open":""} ${sgOpen?"sgopen":""} ${a.estado==="Suspendida"?"no":FUERA.includes(a.estado)?"fu":""}" id="o-${o.id}">
     <div class="row">
       <div class="main-cell">
-        <div class="nm">${casillaRev(o,a)}<button class="ed" type="button" data-ed="${o.id}" data-v="${a.envergadura}" title="Envergadura: ${a.envergadura||"sin definir"} (tocá para cambiar)" aria-label="Envergadura de ${esc(nom(o))}: ${a.envergadura||"sin definir"}" ${canWrite?"":"disabled"}>${a.envergadura?a.envergadura[0]:""}</button><button class="st${a.destacada?" on":""}" type="button" data-star="${o.id}" aria-pressed="${!!a.destacada}" title="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}" aria-label="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.destacada?"★":"☆"}</button><button class="rx${a.gestionar?" on":""}" type="button" data-rayo="${o.id}" aria-pressed="${!!a.gestionar}" title="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}" aria-label="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.gestionar?"◆":"◇"}</button><input class="nmin" id="nm-${o.id}" data-id="${o.id}" data-f="nombre" value="${esc(nom(o))}" aria-label="Nombre de la obra" title="Tocá para editar el nombre" ${canWrite?"":"readonly"}>${esNueva(o,a)?`<span class="nvo">Nuevo</span>`:""}${showSede&&!state.sede?`<span class="sd" title="${SEDE_LABEL[o.sede]}">${SEDE_LABEL[o.sede].replace(/^Campus /,"")}</span>`:""}${planOpen?`<button class="chev sgt" type="button" data-sgtoggle="${o.id}" aria-expanded="${sgOpen}" title="Ver seguimiento de etapas" aria-label="Seguimiento de etapas de ${esc(nom(o))}">▸</button>`:""}</div>
+        <div class="nm">${casillaRev(o,a)}<button class="ed" type="button" data-ed="${o.id}" data-v="${a.envergadura}" title="Envergadura: ${a.envergadura||"sin definir"} (tocá para cambiar)" aria-label="Envergadura de ${esc(nom(o))}: ${a.envergadura||"sin definir"}" ${canWrite?"":"disabled"}>${a.envergadura?a.envergadura[0]:""}</button><button class="st${a.destacada?" on":""}" type="button" data-star="${o.id}" aria-pressed="${!!a.destacada}" title="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}" aria-label="${a.destacada?"Quitar de obras destacadas":"Marcar como obra destacada"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.destacada?"★":"☆"}</button><button class="rx${a.gestionar?" on":""}" type="button" data-rayo="${o.id}" aria-pressed="${!!a.gestionar}" title="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}" aria-label="${a.gestionar?"Quitar de obras importantes":"Marcar como obra importante"}: ${esc(nom(o))}" ${canWrite?"":"disabled"}>${a.gestionar?"◆":"◇"}</button><input class="cod" id="cd-${o.id}" data-id="${o.id}" data-f="codigo" value="${esc(a.codigo)}" maxlength="20" placeholder="Código" autocomplete="off" aria-label="Código de ${esc(nom(o))}" title="${esc(a.codigo||"Código de la obra")}" ${canWrite?"":"readonly"}><input class="nmin" id="nm-${o.id}" data-id="${o.id}" data-f="nombre" value="${esc(nom(o))}" aria-label="Nombre de la obra" title="Tocá para editar el nombre" ${canWrite?"":"readonly"}>${esNueva(o,a)?`<span class="nvo">Nuevo</span>`:""}${showSede&&!state.sede?`<span class="sd" title="${SEDE_LABEL[o.sede]}">${SEDE_LABEL[o.sede].replace(/^Campus /,"")}</span>`:""}${planOpen?`<button class="chev sgt" type="button" data-sgtoggle="${o.id}" aria-expanded="${sgOpen}" title="Ver seguimiento de etapas" aria-label="Seguimiento de etapas de ${esc(nom(o))}">▸</button>`:""}</div>
       </div>
       <div class="c-pr">${sel("pr","prioridad",PR,a.prioridad,"—","Prioridad")}</div>
       <div class="c-est${marcasEtapa(a)}">${iconosEtapa(a)}${sel("es","estado",ESTADOS,a.estado,"Estado / Etapa","Estado")}${planOpen?`<span class="lanes" aria-hidden="true"><b>Real</b><b>Previsto</b></span>`:""}</div>
@@ -1667,7 +1672,7 @@ document.addEventListener("click",async e=>{
   catch(err){cmAbierto=previo; renderList(); showNotice("No se pudo guardar el cambio del comentario. Probá de nuevo.");}
 });
 document.addEventListener("input",e=>{if(e.target.id==="cm-edit"&&cmAbierto) cmAbierto.texto=e.target.value;});
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".nmin")){e.preventDefault(); e.target.blur();}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".nmin,.cod")){e.preventDefault(); e.target.blur();}});
 document.addEventListener("input",e=>{if(e.target.matches(".ntipo")){tipoSel=e.target.value; const fi=e.target.parentElement.querySelector(".nfirma"); if(fi) fi.hidden=tipoSel!=="nota"; const sv=document.getElementById("s-"+e.target.closest(".nform").dataset.nf); if(sv) sv.textContent="";} if(e.target.matches(".nfirma")){firma=e.target.value; try{localStorage.setItem("obras-firma",firma.trim())}catch(err){} document.querySelectorAll(".nfirma").forEach(x=>{if(x!==e.target) x.value=firma;});}});
 document.addEventListener("change",e=>{
   const i=e.target;
